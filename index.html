@@ -14,7 +14,7 @@
     nav button.active, nav button:hover { color: #fff; border-bottom-color: #fff; }
     .user-bar { display: flex; align-items: center; gap: 12px; font-size: 14px; }
     .bux-pill { background: #2f3235; padding: 5px 10px; border-radius: 14px; color: #00e68a; font-weight: 700; }
-    .btn { background: #00b06f; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; font-weight: 600; cursor: pointer; }
+    .btn { background: #00b06f; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .btn:hover { background: #009960; }
     .btn-secondary { background: #393b3d; }
     .btn-secondary:hover { background: #4a4d50; }
@@ -45,23 +45,34 @@
     .avatar-controls { background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 280px; }
     .color-row { display: flex; justify-content: space-between; align-items: center; }
 
-    /* Dedicated Play-Only Screen (Zero Studio Tools) */
+    /* Dedicated Play-Only Screen */
     #view-play { padding: 0; overflow: hidden; flex-direction: column; }
     .player-topbar { background: #232527; border-bottom: 1px solid #393b3d; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; }
     #play-canvas-wrap { flex: 1; position: relative; }
 
     /* Dedicated Studio Editor Screen */
     #view-studio { padding: 0; overflow: hidden; }
-    .studio-sidebar { width: 260px; background: #232527; border-right: 1px solid #393b3d; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .blocks-drawer { width: 255px; background: #202225; border-right: 1px solid #393b3d; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .blocks-drawer input { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 6px 8px; border-radius: 4px; font-size: 12px; }
+    .cat-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .cat-tabs button { background: #2f3235; border: none; color: #ccc; padding: 4px 7px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+    .cat-tabs button.active { background: #00b06f; color: #fff; font-weight: 700; }
+    .blocks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow-y: auto; }
+    .block-tile { background: #2a2d30; border: 1px solid #3b3e42; border-radius: 5px; padding: 7px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; font-size: 11px; }
+    .block-tile:hover { border-color: #00b06f; background: #32363a; }
+    .block-tile.brush-active { border: 2px solid #00e68a; background: #1f3b2e; }
+    .block-swatch { width: 26px; height: 18px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.25); }
+
+    .studio-sidebar { width: 245px; background: #232527; border-left: 1px solid #393b3d; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
     .studio-main { flex: 1; display: flex; flex-direction: column; position: relative; }
-    .studio-toolbar { background: #2b2d30; border-bottom: 1px solid #393b3d; padding: 8px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .studio-toolbar { background: #2b2d30; border-bottom: 1px solid #393b3d; padding: 8px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     #studio-canvas-wrap { flex: 1; position: relative; }
-    .part-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
-    .part-item { background: #191b1d; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; }
+    .part-list { display: flex; flex-direction: column; gap: 4px; max-height: 170px; overflow-y: auto; }
+    .part-item { background: #191b1d; padding: 5px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between; }
     .part-item.selected { background: #0d69ac; }
-    .prop-group { display: flex; flex-direction: column; gap: 6px; font-size: 13px; border-top: 1px solid #393b3d; padding-top: 10px; }
+    .prop-group { display: flex; flex-direction: column; gap: 6px; font-size: 12px; border-top: 1px solid #393b3d; padding-top: 8px; }
     .prop-group input, .prop-group select { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 5px; border-radius: 4px; width: 100%; }
-    .hud-tip { position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.65); padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; }
+    .hud-tip { position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.7); padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; }
 
     /* Classic Roblox Top-Right Player List */
     .rbx-playerlist { position: absolute; top: 12px; right: 12px; width: 220px; background: rgba(25, 27, 29, 0.86); border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; overflow: hidden; backdrop-filter: blur(4px); z-index: 30; }
@@ -137,7 +148,7 @@
     </div>
   </section>
 
-  <!-- 3. DEDICATED PLAY-ONLY SCREEN (NO EDITING TOOLS AT ALL) -->
+  <!-- 3. DEDICATED PLAY-ONLY SCREEN -->
   <section id="view-play" class="view">
     <div class="player-topbar">
       <div>
@@ -150,7 +161,6 @@
       </div>
     </div>
     <div id="play-canvas-wrap">
-      <!-- Classic Roblox Top-Right Player List -->
       <div id="rbx-playerlist" class="rbx-playerlist">
         <div class="rbx-pl-header">
           <span id="pl-count">Players (1)</span>
@@ -162,19 +172,60 @@
     </div>
   </section>
 
-  <!-- 4. DEDICATED STUDIO EDITOR SCREEN -->
+  <!-- 4. DEDICATED STUDIO EDITOR SCREEN (50+ BLOCKS MENU) -->
   <section id="view-studio" class="view">
+    <div class="blocks-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Blocks Menu (52)</strong>
+        <button id="brush-toggle" class="btn btn-secondary" style="padding:3px 7px;font-size:11px;" onclick="toggleStampBrush()">Stamp: OFF</button>
+      </div>
+      <input id="block-search" type="text" placeholder="Search blocks (sphere, bridge...)" oninput="renderBlocksMenu()" />
+      <div class="cat-tabs" id="cat-tabs">
+        <button class="active" onclick="setBlockCat('All', this)">All</button>
+        <button onclick="setBlockCat('Shapes', this)">Shapes</button>
+        <button onclick="setBlockCat('Platforms', this)">Platforms</button>
+        <button onclick="setBlockCat('Scripts', this)">Scripts</button>
+        <button onclick="setBlockCat('Colors', this)">Colors</button>
+      </div>
+      <div class="blocks-grid" id="blocks-grid"></div>
+    </div>
+
+    <div class="studio-main">
+      <div class="studio-toolbar">
+        <button class="btn btn-secondary" onclick="duplicateSelected()">Duplicate</button>
+        <button class="btn btn-secondary" onclick="nudgeSelected(0, 1, 0)">Move Up +1</button>
+        <button class="btn btn-secondary" onclick="nudgeSelected(0, -1, 0)">Down -1</button>
+        <input id="world-title" type="text" value="My Classic Obby" style="background:#191b1d;border:1px solid #393b3d;color:#fff;padding:6px 10px;border-radius:4px;" />
+        <button class="btn" onclick="publishWorldOnline()">Save & Publish</button>
+        <button id="play-btn" class="btn" style="background:#1f6feb;" onclick="toggleStudioTest()">▶ Test in Studio</button>
+      </div>
+      <div id="studio-canvas-wrap">
+        <div class="hud-tip" id="studio-tip">Click any block on the left to add unlimited parts • Turn on Stamp Mode to click-place anywhere!</div>
+      </div>
+    </div>
+
     <div class="studio-sidebar">
-      <strong>Explorer</strong>
+      <strong>Explorer (<span id="part-counter">0</span>)</strong>
       <div id="explorer-list" class="part-list"></div>
       <div id="inspector" class="prop-group" style="display:none;">
         <strong>Properties</strong>
         <label>Name <input id="prop-name" oninput="applyProps()" /></label>
-        <label>Type
+        <label>Shape
+          <select id="prop-shape" onchange="applyProps()">
+            <option value="box">Block / Platform</option>
+            <option value="sphere">Sphere / Ball</option>
+            <option value="cylinder">Cylinder / Pillar</option>
+            <option value="wedge">Wedge / Ramp</option>
+          </select>
+        </label>
+        <label>Behavior
           <select id="prop-type" onchange="applyProps()">
-            <option value="part">Normal Part</option>
-            <option value="kill">Kill Brick</option>
+            <option value="part">Normal Solid</option>
+            <option value="kill">Kill Brick (Lava)</option>
             <option value="spawn">Spawn Location</option>
+            <option value="speed">Speed Boost Pad</option>
+            <option value="bounce">Super Jump Pad</option>
+            <option value="tele">Teleporter Pad</option>
           </select>
         </label>
         <label>Color <input type="color" id="prop-color" oninput="applyProps()" /></label>
@@ -195,19 +246,6 @@
         <button class="btn btn-danger" onclick="deleteSelected()">Delete Part</button>
       </div>
     </div>
-    <div class="studio-main">
-      <div class="studio-toolbar">
-        <button class="btn btn-secondary" onclick="addPart('part')">+ Block</button>
-        <button class="btn btn-secondary" onclick="addPart('kill')">+ Kill Brick</button>
-        <button class="btn btn-secondary" onclick="addPart('spawn')">+ Spawn</button>
-        <input id="world-title" type="text" value="My Classic Obby" style="background:#191b1d;border:1px solid #393b3d;color:#fff;padding:6px 10px;border-radius:4px;" />
-        <button class="btn" onclick="publishWorldOnline()">Save & Publish</button>
-        <button id="play-btn" class="btn" style="background:#1f6feb;" onclick="toggleStudioTest()">▶ Test in Studio</button>
-      </div>
-      <div id="studio-canvas-wrap">
-        <div class="hud-tip" id="studio-tip">Studio Mode: Drag to orbit camera • Click Explorer items to edit</div>
-      </div>
-    </div>
   </section>
 
   <script>
@@ -217,12 +255,79 @@
     const SUPABASE_URL = 'https://vjzvunzdrivccjprgrzq.supabase.co'; // <-- EDIT LINE 1
     const SUPABASE_ANON_KEY = 'sb_publishable_1V348FicfssvCi2S-g3yNw_t4rvLpGO'; // <-- EDIT LINE 2
 
+    // 52-ITEM BLOCKS PALETTE
+    const BLOCK_CATALOG = [
+      // Shapes (10)
+      { name: 'Standard Block', cat: 'Shapes', shape: 'box', type: 'part', color: '#a3a2a5', size: [3, 1, 3] },
+      { name: 'Cube 4x4x4', cat: 'Shapes', shape: 'box', type: 'part', color: '#0d69ac', size: [4, 4, 4] },
+      { name: 'Sphere Ball', cat: 'Shapes', shape: 'sphere', type: 'part', color: '#f5cd30', size: [3, 3, 3] },
+      { name: 'Giant Orb', cat: 'Shapes', shape: 'sphere', type: 'part', color: '#9b59b6', size: [6, 6, 6] },
+      { name: 'Cylinder Drum', cat: 'Shapes', shape: 'cylinder', type: 'part', color: '#e67e22', size: [3, 2, 3] },
+      { name: 'Tall Pillar', cat: 'Shapes', shape: 'cylinder', type: 'part', color: '#ecf0f1', size: [2, 8, 2] },
+      { name: 'Wedge Ramp', cat: 'Shapes', shape: 'wedge', type: 'part', color: '#2ecc71', size: [4, 2, 4] },
+      { name: 'Steep Ramp', cat: 'Shapes', shape: 'wedge', type: 'part', color: '#e74c3c', size: [4, 4, 4] },
+      { name: 'Stone Wall', cat: 'Shapes', shape: 'box', type: 'part', color: '#636e72', size: [8, 5, 1] },
+      { name: 'Thin Truss', cat: 'Shapes', shape: 'box', type: 'part', color: '#2d3436', size: [1, 8, 1] },
+
+      // Platforms & Bridges (10)
+      { name: 'Long Bridge', cat: 'Platforms', shape: 'box', type: 'part', color: '#8e5b32', size: [4, 0.8, 14] },
+      { name: 'Mega Bridge', cat: 'Platforms', shape: 'box', type: 'part', color: '#a0522d', size: [5, 0.8, 24] },
+      { name: 'Wide Platform', cat: 'Platforms', shape: 'box', type: 'part', color: '#4b974b', size: [12, 1, 12] },
+      { name: 'Sky Baseplate', cat: 'Platforms', shape: 'box', type: 'part', color: '#27ae60', size: [24, 1, 24] },
+      { name: 'Narrow Beam', cat: 'Platforms', shape: 'box', type: 'part', color: '#f1c40f', size: [1.2, 0.8, 12] },
+      { name: 'Tightrope', cat: 'Platforms', shape: 'box', type: 'part', color: '#e67e22', size: [0.7, 0.7, 15] },
+      { name: 'Small Pad', cat: 'Platforms', shape: 'box', type: 'part', color: '#3498db', size: [2, 0.8, 2] },
+      { name: 'Round Pad', cat: 'Platforms', shape: 'cylinder', type: 'part', color: '#1abc9c', size: [3.5, 0.6, 3.5] },
+      { name: 'Stair Step', cat: 'Platforms', shape: 'box', type: 'part', color: '#95a5a6', size: [4, 0.8, 2] },
+      { name: 'Floating Island', cat: 'Platforms', shape: 'box', type: 'part', color: '#55efc4', size: [8, 2, 8] },
+
+      // Scripts & Gameplay (8)
+      { name: 'Spawn Pad', cat: 'Scripts', shape: 'box', type: 'spawn', color: '#bdc3c7', size: [4, 0.5, 4] },
+      { name: 'Kill Lava', cat: 'Scripts', shape: 'box', type: 'kill', color: '#d9383a', size: [6, 1, 3] },
+      { name: 'Lava Pool', cat: 'Scripts', shape: 'box', type: 'kill', color: '#c0392b', size: [14, 0.6, 14] },
+      { name: 'Kill Spinner Bar', cat: 'Scripts', shape: 'cylinder', type: 'kill', color: '#ff3838', size: [1.2, 1.2, 10] },
+      { name: 'Speed Boost Pad', cat: 'Scripts', shape: 'box', type: 'speed', color: '#00d2d3', size: [4, 0.5, 6] },
+      { name: 'Super Jump Pad', cat: 'Scripts', shape: 'cylinder', type: 'bounce', color: '#ff9ff3', size: [3.5, 0.6, 3.5] },
+      { name: 'Teleporter Pad', cat: 'Scripts', shape: 'cylinder', type: 'tele', color: '#5f27cd', size: [3.5, 0.6, 3.5] },
+      { name: 'Gold Goal Block', cat: 'Scripts', shape: 'box', type: 'part', color: '#f5cd30', size: [5, 1, 5] },
+
+      // 24 Classic Roblox BrickColors (24 -> Total 52)
+      { name: 'Bright Red', cat: 'Colors', shape: 'box', type: 'part', color: '#c4281c', size: [3, 1, 3] },
+      { name: 'Bright Blue', cat: 'Colors', shape: 'box', type: 'part', color: '#0d69ac', size: [3, 1, 3] },
+      { name: 'Bright Yellow', cat: 'Colors', shape: 'box', type: 'part', color: '#f5cd30', size: [3, 1, 3] },
+      { name: 'Bright Green', cat: 'Colors', shape: 'box', type: 'part', color: '#4b974b', size: [3, 1, 3] },
+      { name: 'Bright Orange', cat: 'Colors', shape: 'box', type: 'part', color: '#da8541', size: [3, 1, 3] },
+      { name: 'Bright Violet', cat: 'Colors', shape: 'box', type: 'part', color: '#6b327c', size: [3, 1, 3] },
+      { name: 'Hot Pink', cat: 'Colors', shape: 'box', type: 'part', color: '#ff00bf', size: [3, 1, 3] },
+      { name: 'Lime Green', cat: 'Colors', shape: 'box', type: 'part', color: '#00ff00', size: [3, 1, 3] },
+      { name: 'Electric Blue', cat: 'Colors', shape: 'box', type: 'part', color: '#0989cf', size: [3, 1, 3] },
+      { name: 'Cyan', cat: 'Colors', shape: 'box', type: 'part', color: '#04afec', size: [3, 1, 3] },
+      { name: 'Teal', cat: 'Colors', shape: 'box', type: 'part', color: '#12eed4', size: [3, 1, 3] },
+      { name: 'Mint', cat: 'Colors', shape: 'box', type: 'part', color: '#b1e5a6', size: [3, 1, 3] },
+      { name: 'Camo Green', cat: 'Colors', shape: 'box', type: 'part', color: '#3a7d15', size: [3, 1, 3] },
+      { name: 'Earth Green', cat: 'Colors', shape: 'box', type: 'part', color: '#27462d', size: [3, 1, 3] },
+      { name: 'Sand Yellow', cat: 'Colors', shape: 'box', type: 'part', color: '#e29b40', size: [3, 1, 3] },
+      { name: 'Brick Yellow', cat: 'Colors', shape: 'box', type: 'part', color: '#d7c59a', size: [3, 1, 3] },
+      { name: 'Reddish Brown', cat: 'Colors', shape: 'box', type: 'part', color: '#694028', size: [3, 1, 3] },
+      { name: 'Dark Stone Grey', cat: 'Colors', shape: 'box', type: 'part', color: '#635f62', size: [3, 1, 3] },
+      { name: 'Medium Stone Grey', cat: 'Colors', shape: 'box', type: 'part', color: '#a3a2a5', size: [3, 1, 3] },
+      { name: 'Institutional White', cat: 'Colors', shape: 'box', type: 'part', color: '#f8f8f8', size: [3, 1, 3] },
+      { name: 'Really Black', cat: 'Colors', shape: 'box', type: 'part', color: '#111111', size: [3, 1, 3] },
+      { name: 'Gold Metal', cat: 'Colors', shape: 'box', type: 'part', color: '#efbe38', size: [3, 1, 3] },
+      { name: 'Neon Magenta', cat: 'Colors', shape: 'box', type: 'part', color: '#ff00ff', size: [3, 1, 3] },
+      { name: 'Deep Indigo', cat: 'Colors', shape: 'box', type: 'part', color: '#21177d', size: [3, 1, 3] }
+    ];
+
+    let activeBlockCat = 'All';
+    let stampBrushActive = false;
+    let selectedCatalogItem = BLOCK_CATALOG[0];
+
     let sb = null;
     let currentUser = null;
-    let presenceChannel = null;
+    let worldChannel = null;
     let currentWorldCreator = '';
+    const remotePlayers = {}; // peerId -> { group, username, bux, lastSeen }
 
-    // Clear old legacy "Builder" cache if present
     let storedProfile = JSON.parse(localStorage.getItem('bf_profile') || 'null');
     if (storedProfile && storedProfile.username === 'Builder') {
       localStorage.removeItem('bf_profile');
@@ -233,6 +338,7 @@
       username: 'Player_' + Math.floor(1000 + Math.random() * 9000),
       skin: '#f5cd30', torso: '#0d69ac', legs: '#4b974b', bux: 100
     };
+    const peerId = 'peer_' + Math.random().toString(36).slice(2, 10);
     const statusBox = document.getElementById('auth-status');
 
     function loadScript(src) {
@@ -246,6 +352,7 @@
     }
 
     async function bootApp() {
+      renderBlocksMenu();
       const cdn = 'https://' + 'cdn.jsdelivr.net/npm/';
       try {
         await loadScript(cdn + 'three@0.128.0/build/three.min.js');
@@ -275,6 +382,61 @@
         }
       }
       renderStarterGames();
+    }
+
+    function setBlockCat(cat, btn) {
+      activeBlockCat = cat;
+      document.querySelectorAll('#cat-tabs button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderBlocksMenu();
+    }
+
+    function toggleStampBrush() {
+      stampBrushActive = !stampBrushActive;
+      const btn = document.getElementById('brush-toggle');
+      btn.textContent = stampBrushActive ? 'Stamp: ON' : 'Stamp: OFF';
+      btn.style.background = stampBrushActive ? '#00b06f' : '#393b3d';
+      document.getElementById('studio-tip').textContent = stampBrushActive
+        ? 'STAMP MODE ON: Click anywhere on the ground or blocks to place "' + selectedCatalogItem.name + '"!'
+        : 'Click any block on the left to add unlimited parts • Turn on Stamp Mode to click-place anywhere!';
+      renderBlocksMenu();
+    }
+
+    function renderBlocksMenu() {
+      const grid = document.getElementById('blocks-grid');
+      const query = (document.getElementById('block-search').value || '').toLowerCase();
+      grid.innerHTML = '';
+
+      BLOCK_CATALOG.filter(b => {
+        const matchCat = activeBlockCat === 'All' || b.cat === activeBlockCat;
+        const matchText = b.name.toLowerCase().includes(query) || b.shape.includes(query);
+        return matchCat && matchText;
+      }).forEach(item => {
+        const tile = document.createElement('div');
+        tile.className = 'block-tile' + (stampBrushActive && selectedCatalogItem === item ? ' brush-active' : '');
+        const radius = item.shape === 'sphere' ? '50%' : item.shape === 'cylinder' ? '10px' : '3px';
+        tile.innerHTML = `
+          <div class="block-swatch" style="background:${item.color};border-radius:${radius};"></div>
+          <strong>${item.name}</strong>
+          <span style="color:#9fa1a3;font-size:10px;">${item.shape}</span>
+        `;
+        tile.onclick = () => {
+          selectedCatalogItem = item;
+          renderBlocksMenu();
+          // Always spawns a brand-new part (unlimited count) offset slightly so multiple clicks stack cleanly
+          const offset = (worldParts.length % 6) * 1.5;
+          const newPart = createPartData(
+            item.name + '_' + (worldParts.length + 1),
+            item.type,
+            item.color,
+            [offset, item.size[1] / 2 + 0.5, 0],
+            [...item.size],
+            item.shape
+          );
+          selectPart(newPart);
+        };
+        grid.appendChild(tile);
+      });
     }
 
     function cleanUsername(raw, emailFallback) {
@@ -389,15 +551,55 @@
     }
 
     async function handleLogout() {
-      leavePresenceChannel();
+      leaveMultiplayerWorld();
       if (sb && currentUser) await sb.auth.signOut();
       currentUser = null;
       document.getElementById('auth-overlay').style.display = 'flex';
     }
 
     // =========================================================
-    // CLASSIC ROBLOX PLAYER LIST (TOP-RIGHT IN GAME)
+    // REAL-TIME MULTIPLAYER AVATARS + PLAYER LIST
     // =========================================================
+    function makeNametagSprite(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.roundRect ? ctx.roundRect(18, 12, 220, 40, 10) : ctx.fillRect(18, 12, 220, 40);
+      ctx.fill();
+      ctx.font = 'bold 24px Segoe UI, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, 128, 40);
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(3.2, 0.8, 1);
+      sprite.position.set(0, 3.6, 0);
+      return sprite;
+    }
+
+    function buildBlockyCharacter(skin, torso, legs, labelText) {
+      const grp = new THREE.Group();
+      const skinMat = new THREE.MeshLambertMaterial({ color: skin || '#f5cd30' });
+      const torsoMat = new THREE.MeshLambertMaterial({ color: torso || '#0d69ac' });
+      const legMat = new THREE.MeshLambertMaterial({ color: legs || '#4b974b' });
+      const addBox = (w, h, d, mat, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        grp.add(m);
+      };
+      addBox(0.8, 0.8, 0.8, skinMat, 0, 2.6, 0);
+      addBox(1.2, 1.2, 0.6, torsoMat, 0, 1.6, 0);
+      addBox(0.5, 1.2, 0.5, skinMat, -0.9, 1.6, 0);
+      addBox(0.5, 1.2, 0.5, skinMat, 0.9, 1.6, 0);
+      addBox(0.55, 1.0, 0.55, legMat, -0.32, 0.5, 0);
+      addBox(0.55, 1.0, 0.55, legMat, 0.32, 0.5, 0);
+      if (labelText) grp.add(makeNametagSprite(labelText));
+      return grp;
+    }
+
     function renderPlayerList(players) {
       const rows = document.getElementById('pl-rows');
       const count = document.getElementById('pl-count');
@@ -418,41 +620,96 @@
       });
     }
 
-    function joinPresenceChannel(worldRoomName) {
-      leavePresenceChannel();
+    function joinMultiplayerWorld(worldRoomName) {
+      leaveMultiplayerWorld();
       const selfPlayer = [{ username: currentProfile.username, bux: currentProfile.bux || 100 }];
       renderPlayerList(selfPlayer);
 
       if (!sb) return;
-      const roomKey = 'world_' + worldRoomName.replace(/[^a-zA-Z0-9]/g, '_');
-      presenceChannel = sb.channel(roomKey, {
-        config: { presence: { key: currentProfile.username } }
+      const roomKey = 'bf_room_' + worldRoomName.replace(/[^a-zA-Z0-9]/g, '_');
+      worldChannel = sb.channel(roomKey, {
+        config: {
+          broadcast: { self: false },
+          presence: { key: peerId }
+        }
       });
 
-      presenceChannel
+      worldChannel
         .on('presence', { event: 'sync' }, () => {
-          const state = presenceChannel.presenceState();
-          const list = [];
-          Object.keys(state).forEach(k => {
-            if (state[k] && state[k][0]) list.push(state[k][0]);
+          const state = worldChannel.presenceState();
+          const activeList = [];
+          const activeIds = new Set();
+          Object.keys(state).forEach(id => {
+            if (state[id] && state[id][0]) {
+              activeList.push(state[id][0]);
+              activeIds.add(id);
+            }
           });
-          renderPlayerList(list.length ? list : selfPlayer);
+          // Remove disconnected avatars
+          Object.keys(remotePlayers).forEach(id => {
+            if (!activeIds.has(id)) {
+              scene.remove(remotePlayers[id].group);
+              delete remotePlayers[id];
+            }
+          });
+          renderPlayerList(activeList.length ? activeList : selfPlayer);
+        })
+        .on('broadcast', { event: 'move' }, ({ payload }) => {
+          if (!payload || payload.peerId === peerId || !scene) return;
+          let rp = remotePlayers[payload.peerId];
+          if (!rp) {
+            const grp = buildBlockyCharacter(payload.skin, payload.torso, payload.legs, payload.username);
+            scene.add(grp);
+            rp = remotePlayers[payload.peerId] = { group: grp, username: payload.username };
+          }
+          rp.group.position.set(payload.x, payload.y, payload.z);
+          rp.group.rotation.y = payload.ry || 0;
         })
         .subscribe(async status => {
           if (status === 'SUBSCRIBED') {
-            await presenceChannel.track({
+            await worldChannel.track({
               username: currentProfile.username,
-              bux: currentProfile.bux || 100
+              bux: currentProfile.bux || 100,
+              skin: currentProfile.skin,
+              torso: currentProfile.torso,
+              legs: currentProfile.legs
             });
           }
         });
     }
 
-    function leavePresenceChannel() {
-      if (presenceChannel && sb) {
-        sb.removeChannel(presenceChannel);
-        presenceChannel = null;
+    function leaveMultiplayerWorld() {
+      Object.keys(remotePlayers).forEach(id => {
+        if (scene) scene.remove(remotePlayers[id].group);
+        delete remotePlayers[id];
+      });
+      if (worldChannel && sb) {
+        sb.removeChannel(worldChannel);
+        worldChannel = null;
       }
+    }
+
+    let lastNetSend = 0;
+    function broadcastMyPosition() {
+      if (!worldChannel || !isPlaying || !playerGroup) return;
+      const now = performance.now();
+      if (now - lastNetSend < 75) return; // ~13 updates/sec
+      lastNetSend = now;
+      worldChannel.send({
+        type: 'broadcast',
+        event: 'move',
+        payload: {
+          peerId,
+          username: currentProfile.username,
+          skin: currentProfile.skin,
+          torso: currentProfile.torso,
+          legs: currentProfile.legs,
+          x: playerGroup.position.x,
+          y: playerGroup.position.y,
+          z: playerGroup.position.z,
+          ry: playerGroup.rotation.y
+        }
+      });
     }
 
     async function saveAvatarOnline() {
@@ -474,7 +731,7 @@
     async function publishWorldOnline() {
       const title = document.getElementById('world-title').value.trim() || 'Untitled Place';
       const serialized = worldParts.map(p => ({
-        name: p.name, type: p.type, color: p.color,
+        name: p.name, type: p.type, shape: p.shape || 'box', color: p.color,
         pos: [p.mesh.position.x, p.mesh.position.y, p.mesh.position.z],
         size: [p.size[0], p.size[1], p.size[2]]
       }));
@@ -500,23 +757,23 @@
           title: 'Classic Lava Obby',
           creator_name: 'BloxForge',
           map_data: [
-            { name: 'Baseplate', type: 'part', color: '#4b974b', pos: [0, -0.5, 0], size: [30, 1, 30] },
-            { name: 'SpawnPad', type: 'spawn', color: '#a3a2a5', pos: [0, 0.25, 0], size: [4, 0.5, 4] },
-            { name: 'LavaStep1', type: 'kill', color: '#d9383a', pos: [0, 0.5, -6], size: [8, 1, 2] },
-            { name: 'JumpPad1', type: 'part', color: '#0d69ac', pos: [0, 1.5, -10], size: [4, 1, 4] },
-            { name: 'GoalGold', type: 'part', color: '#f5cd30', pos: [0, 3, -16], size: [6, 1, 6] }
+            { name: 'Baseplate', type: 'part', shape: 'box', color: '#4b974b', pos: [0, -0.5, 0], size: [30, 1, 30] },
+            { name: 'SpawnPad', type: 'spawn', shape: 'box', color: '#a3a2a5', pos: [0, 0.25, 0], size: [4, 0.5, 4] },
+            { name: 'LavaStep1', type: 'kill', shape: 'box', color: '#d9383a', pos: [0, 0.5, -6], size: [8, 1, 2] },
+            { name: 'SpeedBoost', type: 'speed', shape: 'box', color: '#00d2d3', pos: [0, 1.2, -10], size: [4, 0.6, 5] },
+            { name: 'LongBridge', type: 'part', shape: 'box', color: '#8e5b32', pos: [0, 1.5, -19], size: [3, 0.8, 12] },
+            { name: 'GoalGold', type: 'part', shape: 'box', color: '#f5cd30', pos: [0, 2.5, -28], size: [6, 1, 6] }
           ]
         },
         {
-          title: 'Sky Tower Climb',
+          title: 'Sphere & Bounce Park',
           creator_name: 'BloxForge',
           map_data: [
-            { name: 'Baseplate', type: 'part', color: '#3b82f6', pos: [0, -0.5, 0], size: [26, 1, 26] },
-            { name: 'SpawnPad', type: 'spawn', color: '#a3a2a5', pos: [0, 0.25, 6], size: [4, 0.5, 4] },
-            { name: 'Step1', type: 'part', color: '#f59e0b', pos: [0, 1.5, 0], size: [4, 1, 4] },
-            { name: 'Step2', type: 'part', color: '#10b981', pos: [4, 3.0, -3], size: [4, 1, 4] },
-            { name: 'Step3', type: 'part', color: '#8b5cf6', pos: [0, 4.5, -6], size: [4, 1, 4] },
-            { name: 'Summit', type: 'part', color: '#f5cd30', pos: [-4, 6.0, -3], size: [5, 1, 5] }
+            { name: 'Baseplate', type: 'part', shape: 'box', color: '#3b82f6', pos: [0, -0.5, 0], size: [34, 1, 34] },
+            { name: 'SpawnPad', type: 'spawn', shape: 'box', color: '#a3a2a5', pos: [0, 0.25, 8], size: [4, 0.5, 4] },
+            { name: 'BouncePad', type: 'bounce', shape: 'cylinder', color: '#ff9ff3', pos: [0, 0.3, 0], size: [4, 0.6, 4] },
+            { name: 'MegaOrb', type: 'part', shape: 'sphere', color: '#f5cd30', pos: [0, 5, -7], size: [6, 6, 6] },
+            { name: 'SkyPlatform', type: 'part', shape: 'box', color: '#10b981', pos: [0, 7, -15], size: [8, 1, 8] }
           ]
         }
       ];
@@ -560,7 +817,6 @@
       if (btn) btn.classList.add('active');
     }
 
-    // Moves the 3D canvas into whichever container is active (Play Screen vs Studio Screen)
     function attachCanvasTo(containerId) {
       const wrap = document.getElementById(containerId);
       if (renderer && renderer.domElement && wrap) {
@@ -570,11 +826,10 @@
     }
 
     function openStudioEditor() {
-      leavePresenceChannel();
+      leaveMultiplayerWorld();
       isPlaying = false;
       document.getElementById('play-btn').textContent = '▶ Test in Studio';
       document.getElementById('play-btn').style.background = '#1f6feb';
-      document.getElementById('studio-tip').textContent = 'Studio Mode: Drag to orbit camera • Click Explorer items to edit';
       if (playerGroup) playerGroup.visible = false;
       switchTab('studio', document.getElementById('tab-studio'));
       attachCanvasTo('studio-canvas-wrap');
@@ -589,22 +844,21 @@
       document.getElementById('playing-world-title').textContent = world.title;
       document.getElementById('playing-world-creator').textContent = 'By ' + world.creator_name;
 
-      world.map_data.forEach(d => createPartData(d.name, d.type, d.color, d.pos, d.size));
+      world.map_data.forEach(d => createPartData(d.name, d.type, d.color, d.pos, d.size, d.shape || 'box'));
 
-      // Switch to dedicated #view-play screen (zero editing UI exists here)
       switchTab('play', document.getElementById('tab-games'));
       attachCanvasTo('play-canvas-wrap');
 
       isPlaying = true;
       playerGroup.visible = true;
       respawnPlayer();
-      joinPresenceChannel(world.title);
+      joinMultiplayerWorld(world.title);
     }
 
     function leaveGame() {
       isPlaying = false;
       if (playerGroup) playerGroup.visible = false;
-      leavePresenceChannel();
+      leaveMultiplayerWorld();
       switchTab('games', document.getElementById('tab-games'));
     }
 
@@ -620,227 +874,66 @@
     let scene, camera, renderer, playerGroup;
     let worldParts = [], selectedPart = null, isPlaying = false;
     const keys = {};
-    let velY = 0, onGround = false, camYaw = 0, isDragging = false, prevMouse = { x: 0, y: 0 };
+    let velY = 0, onGround = false, camYaw = 0, isDragging = false, downMouse = { x: 0, y: 0 }, prevMouse = { x: 0, y: 0 };
+    let raycaster, mouseNDC;
+
+    function buildGeometryForShape(shape) {
+      if (shape === 'sphere') return new THREE.SphereGeometry(0.5, 20, 16);
+      if (shape === 'cylinder') return new THREE.CylinderGeometry(0.5, 0.5, 1, 20);
+      if (shape === 'wedge') {
+        const geo = new THREE.BoxGeometry(1, 1, 1);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          if (pos.getY(i) > 0 && pos.getZ(i) < 0) pos.setY(i, -0.5);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
+      return new THREE.BoxGeometry(1, 1, 1);
+    }
 
     function init3D() {
       const wrap = document.getElementById('studio-canvas-wrap');
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x87ceeb);
       camera = new THREE.PerspectiveCamera(60, 800 / 500, 0.1, 500);
-      camera.position.set(12, 12, 16);
+      camera.position.set(14, 14, 18);
       camera.lookAt(0, 1, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(800, 500);
       wrap.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      raycaster = new THREE.Raycaster();
+      mouseNDC = new THREE.Vector2();
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
       const dir = new THREE.DirectionalLight(0xffffff, 0.8);
       dir.position.set(15, 25, 10);
       scene.add(dir);
       scene.add(new THREE.GridHelper(60, 60, 0x444444, 0x666666));
 
-      createPartData('Baseplate', 'part', '#4b974b', [0, -0.5, 0], [30, 1, 30]);
-      createPartData('SpawnPad', 'spawn', '#a3a2a5', [0, 0.25, 0], [4, 0.5, 4]);
-      createPartData('LavaStep', 'kill', '#d9383a', [0, 0.5, -6], [6, 1, 2]);
-      createPartData('GoalPlatform', 'part', '#f5cd30', [0, 2, -12], [5, 1, 5]);
+      createPartData('Baseplate', 'part', '#4b974b', [0, -0.5, 0], [32, 1, 32], 'box');
+      createPartData('SpawnPad', 'spawn', '#a3a2a5', [0, 0.25, 0], [4, 0.5, 4], 'box');
+      createPartData('LavaStep', 'kill', '#d9383a', [0, 0.5, -6], [6, 1, 2], 'box');
+      createPartData('GoalPlatform', 'part', '#f5cd30', [0, 2, -12], [5, 1, 5], 'box');
 
       rebuildPlayerAvatar();
       playerGroup.visible = false;
 
-      renderer.domElement.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
-      window.addEventListener('mouseup', () => isDragging = false);
+      renderer.domElement.addEventListener('mousedown', e => {
+        isDragging = true;
+        downMouse = { x: e.clientX, y: e.clientY };
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', e => {
+        const moved = Math.hypot(e.clientX - downMouse.x, e.clientY - downMouse.y);
+        isDragging = false;
+        // Click-to-select or Stamp-to-place in Studio Mode
+        if (moved < 5 && !isPlaying && document.getElementById('view-studio').classList.contains('active')) {
+          handleStudioClick(e);
+        }
+      });
       window.addEventListener('mousemove', e => {
         if (!isDragging) return;
-        camYaw -= (e.clientX - prevMouse.x) * 0.008;
-        prevMouse = { x: e.clientX, y: e.clientY };
-        if (!isPlaying) {
-          camera.position.x = Math.sin(camYaw) * 20;
-          camera.position.z = Math.cos(camYaw) * 20;
-          camera.lookAt(0, 1, 0);
-        }
-      });
-      window.addEventListener('keydown', e => keys[e.code] = true);
-      window.addEventListener('keyup', e => keys[e.code] = false);
-      window.addEventListener('resize', () => {
-        const activeWrap = document.getElementById('view-play').classList.contains('active') ? 'play-canvas-wrap' : 'studio-canvas-wrap';
-        resizeRenderer(activeWrap);
-      });
-      animate();
-    }
-
-    function resizeRenderer(wrapId) {
-      const wrap = document.getElementById(wrapId);
-      if (!renderer || !wrap || !wrap.clientWidth) return;
-      camera.aspect = wrap.clientWidth / wrap.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-    }
-
-    function createPartData(name, type, color, pos, size) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color }));
-      mesh.position.set(pos[0], pos[1], pos[2]);
-      mesh.scale.set(size[0], size[1], size[2]);
-      scene.add(mesh);
-      const item = { id: Math.random().toString(36).slice(2), name, type, color, size: [...size], mesh };
-      worldParts.push(item);
-      refreshExplorer();
-      return item;
-    }
-
-    function addPart(type) {
-      const color = type === 'kill' ? '#d9383a' : type === 'spawn' ? '#a3a2a5' : '#0d69ac';
-      const label = type === 'kill' ? 'KillBrick' : type === 'spawn' ? 'Spawn' : 'Part';
-      selectPart(createPartData(label + '_' + worldParts.length, type, color, [0, 2, 0], [3, 1, 3]));
-    }
-
-    function refreshExplorer() {
-      const list = document.getElementById('explorer-list');
-      list.innerHTML = '';
-      worldParts.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'part-item' + (selectedPart === p ? ' selected' : '');
-        div.innerHTML = `<span>${p.name}</span><small>${p.type}</small>`;
-        div.onclick = () => selectPart(p);
-        list.appendChild(div);
-      });
-    }
-
-    function selectPart(p) {
-      selectedPart = p;
-      refreshExplorer();
-      const insp = document.getElementById('inspector');
-      if (!p) { insp.style.display = 'none'; return; }
-      insp.style.display = 'flex';
-      document.getElementById('prop-name').value = p.name;
-      document.getElementById('prop-type').value = p.type;
-      document.getElementById('prop-color').value = p.color;
-      document.getElementById('prop-px').value = p.mesh.position.x;
-      document.getElementById('prop-py').value = p.mesh.position.y;
-      document.getElementById('prop-pz').value = p.mesh.position.z;
-      document.getElementById('prop-sx').value = p.size[0];
-      document.getElementById('prop-sy').value = p.size[1];
-      document.getElementById('prop-sz').value = p.size[2];
-    }
-
-    function applyProps() {
-      if (!selectedPart) return;
-      selectedPart.name = document.getElementById('prop-name').value;
-      selectedPart.type = document.getElementById('prop-type').value;
-      selectedPart.color = document.getElementById('prop-color').value;
-      selectedPart.mesh.material.color.set(selectedPart.color);
-      selectedPart.mesh.position.set(
-        parseFloat(document.getElementById('prop-px').value) || 0,
-        parseFloat(document.getElementById('prop-py').value) || 0,
-        parseFloat(document.getElementById('prop-pz').value) || 0
-      );
-      selectedPart.size = [
-        Math.max(0.5, parseFloat(document.getElementById('prop-sx').value) || 1),
-        Math.max(0.5, parseFloat(document.getElementById('prop-sy').value) || 1),
-        Math.max(0.5, parseFloat(document.getElementById('prop-sz').value) || 1)
-      ];
-      selectedPart.mesh.scale.set(...selectedPart.size);
-      refreshExplorer();
-    }
-
-    function deleteSelected() {
-      if (!selectedPart) return;
-      scene.remove(selectedPart.mesh);
-      worldParts = worldParts.filter(p => p !== selectedPart);
-      selectPart(null);
-    }
-
-    function rebuildPlayerAvatar() {
-      if (!scene) return;
-      if (playerGroup) scene.remove(playerGroup);
-      playerGroup = new THREE.Group();
-      const skinMat = new THREE.MeshLambertMaterial({ color: currentProfile.skin });
-      const torsoMat = new THREE.MeshLambertMaterial({ color: currentProfile.torso });
-      const legMat = new THREE.MeshLambertMaterial({ color: currentProfile.legs });
-      const addBox = (w, h, d, mat, x, y, z) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        m.position.set(x, y, z);
-        playerGroup.add(m);
-      };
-      addBox(0.8, 0.8, 0.8, skinMat, 0, 2.6, 0);
-      addBox(1.2, 1.2, 0.6, torsoMat, 0, 1.6, 0);
-      addBox(0.5, 1.2, 0.5, skinMat, -0.9, 1.6, 0);
-      addBox(0.5, 1.2, 0.5, skinMat, 0.9, 1.6, 0);
-      addBox(0.55, 1.0, 0.55, legMat, -0.32, 0.5, 0);
-      addBox(0.55, 1.0, 0.55, legMat, 0.32, 0.5, 0);
-      playerGroup.visible = isPlaying;
-      scene.add(playerGroup);
-    }
-
-    function respawnPlayer() {
-      const sp = worldParts.find(p => p.type === 'spawn');
-      playerGroup.position.set(sp ? sp.mesh.position.x : 0, sp ? sp.mesh.position.y + sp.size[1] / 2 + 0.1 : 2, sp ? sp.mesh.position.z : 0);
-      velY = 0;
-    }
-
-    function toggleStudioTest() {
-      isPlaying = !isPlaying;
-      const btn = document.getElementById('play-btn');
-      const tip = document.getElementById('studio-tip');
-      if (isPlaying) {
-        btn.textContent = '■ Stop Test';
-        btn.style.background = '#d9383a';
-        tip.textContent = 'WASD / Arrows to move • Space to jump • Drag mouse to turn camera';
-        playerGroup.visible = true;
-        respawnPlayer();
-      } else {
-        btn.textContent = '▶ Test in Studio';
-        btn.style.background = '#1f6feb';
-        tip.textContent = 'Studio Mode: Drag to orbit camera • Click Explorer items to edit';
-        playerGroup.visible = false;
-      }
-    }
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (isPlaying && playerGroup) {
-        const speed = 0.14;
-        let moveX = 0, moveZ = 0;
-        if (keys['KeyW'] || keys['ArrowUp']) { moveX -= Math.sin(camYaw); moveZ -= Math.cos(camYaw); }
-        if (keys['KeyS'] || keys['ArrowDown']) { moveX += Math.sin(camYaw); moveZ += Math.cos(camYaw); }
-        if (keys['KeyA'] || keys['ArrowLeft']) { moveX -= Math.cos(camYaw); moveZ += Math.sin(camYaw); }
-        if (keys['KeyD'] || keys['ArrowRight']) { moveX += Math.cos(camYaw); moveZ -= Math.sin(camYaw); }
-        playerGroup.position.x += moveX * speed;
-        playerGroup.position.z += moveZ * speed;
-        if (moveX || moveZ) playerGroup.rotation.y = Math.atan2(moveX, moveZ);
-
-        if (keys['Space'] && onGround) { velY = 0.24; onGround = false; }
-        velY -= 0.012;
-        playerGroup.position.y += velY;
-        onGround = false;
-
-        for (const p of worldParts) {
-          const hx = p.size[0] / 2 + 0.4, hy = p.size[1] / 2, hz = p.size[2] / 2 + 0.4;
-          const dx = Math.abs(playerGroup.position.x - p.mesh.position.x);
-          const dz = Math.abs(playerGroup.position.z - p.mesh.position.z);
-          const topY = p.mesh.position.y + hy, botY = p.mesh.position.y - hy;
-          if (dx < hx && dz < hz && playerGroup.position.y <= topY && playerGroup.position.y + 2.8 >= botY) {
-            if (p.type === 'kill') { respawnPlayer(); break; }
-            if (velY <= 0 && playerGroup.position.y >= topY - 0.5) {
-              playerGroup.position.y = topY;
-              velY = 0;
-              onGround = true;
-            }
-          }
-        }
-        if (playerGroup.position.y < -25) respawnPlayer();
-
-        camera.position.set(
-          playerGroup.position.x + Math.sin(camYaw) * 9,
-          playerGroup.position.y + 5,
-          playerGroup.position.z + Math.cos(camYaw) * 9
-        );
-        camera.lookAt(playerGroup.position.x, playerGroup.position.y + 2, playerGroup.position.z);
-      }
-      renderer.render(scene, camera);
-    }
-
-    bootApp();
-  </script>
-</body>
-</html>
+        camYaw -= (e.clientX - prevMouse.x) * 0.00
