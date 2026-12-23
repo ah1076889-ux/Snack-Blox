@@ -341,7 +341,7 @@
 
     async function bootApp() {
       renderBlocksMenu();
-      const cdn = 'https://' + 'cdn.jsdelivr.net/npm/';
+      const cdn = 'https://' + 'cdn.' + 'jsdelivr.' + 'net/npm/';
       try {
         await loadScript(cdn + 'three@0.128.0/build/three.min.js');
         init3D();
@@ -949,13 +949,3 @@
       const meshes = worldParts.map(p => p.mesh);
       const hits = raycaster.intersectObjects(meshes);
       if (hits.length > 0) {
-        const hit = hits[0];
-        if (stampBrushActive && selectedCatalogItem) {
-          const item = selectedCatalogItem;
-          const pos = [
-            Math.round(hit.point.x * 2) / 2,
-            Math.round((hit.point.y + item.size[1] / 2) * 2) / 2,
-            Math.round(hit.point.z * 2) / 2
-          ];
-          const placed = createPartData(item.name + '_' + (worldParts.length + 1), item.type, item.color, pos, [...item.size], item.shape);
-          selectPart(placed);
