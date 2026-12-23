@@ -94,7 +94,7 @@
         <button class="btn btn-secondary" style="flex:1;" onclick="handleAuth('signup')">Sign Up</button>
       </div>
       <button class="btn" style="background:#1f6feb;" onclick="enterGuestMode()">▶ Play as Guest (Uses Username Above)</button>
-      <div id="auth-status" class="auth-status">Loading engine...</div>
+      <div id="auth-status" class="auth-status">Starting engine...</div>
     </div>
   </div>
 
@@ -346,13 +346,13 @@
         await loadScript(cdn + 'three@0.128.0/build/three.min.js');
         init3D();
       } catch (e) {
-        statusBox.textContent = '3D engine failed to load. Check internet connection.';
+        statusBox.textContent = '3D script failed to load. Check internet connection.';
       }
 
       try {
         await loadScript(cdn + '@supabase/supabase-js@2/dist/umd/supabase.min.js');
       } catch (e) {
-        statusBox.textContent = 'Online login library blocked—click "Play as Guest" to play!';
+        statusBox.textContent = 'Online login script blocked—click "Play as Guest" to play!';
         return;
       }
 
@@ -943,9 +943,205 @@
       const rect = renderer.domElement.getBoundingClientRect();
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
       mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(mouseNDC, camera);
+      mouseNDC.y = -((e.clientY -
 
-      const meshes = worldParts.map(p => p.mesh);
-      const hits = raycaster.intersectObjects(meshes);
-      if (hits.length > 0) {
+rect.top) / rect.height) * 2 + 1;
+raycaster.setFromCamera(mouseNDC, camera);
+const meshes = worldParts.map(p => p.mesh);
+const hits = raycaster.intersectObjects(meshes);
+if (hits.length > 0) {
+const hit = hits [0];
+if (stampBrushActive && selectedCatalogItem) {
+const item = selectedCatalogItem;
+const pos = [
+Math.round(hit.point.x * 2) / 2,
+Math.round((hit.point.y + item.size [1] / 2) * 2) / 2,
+Math.round(hit.point.z * 2) / 2
+];
+const placed = createPartData(item.name + '_' + (worldParts.length + 1), item.type, item.color, pos, [...item.size], item.shape);
+selectPart(placed);
+} else {
+const found = worldParts.find(p => p.mesh === hit.object);
+if (found) selectPart(found);
+}
+}
+}
+function resizeRenderer(wrapId) {
+const wrap = document.getElementById(wrapId);
+if (!renderer || !wrap || !wrap.clientWidth) return;
+camera.aspect = wrap.clientWidth / wrap.clientHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+}
+function createPartData(name, type, color, pos, size, shape = 'box') {
+const mesh = new THREE.Mesh(buildGeometryForShape(shape), new THREE.MeshLambertMaterial({ color }));
+mesh.position.set(pos [0], pos [1], pos [2]);
+mesh.scale.set(size [0], size [1], size [2]);
+scene.add(mesh);
+const item = { id: Math.random().toString(36).slice(2), name, type, shape, color, size: [...size], mesh };
+worldParts.push(item);
+refreshExplorer();
+return item;
+}
+function duplicateSelected() {
+if (!selectedPart) return;
+const p = selectedPart;
+const copy = createPartData(
+p.name + '_Copy',
+p.type,
+p.color,
+[p.mesh.position.x + 2, p.mesh.position.y, p.mesh.position.z],
+[...p.size],
+p.shape
+);
+selectPart(copy);
+}
+function nudgeSelected(dx, dy, dz) {
+if (!selectedPart) return;
+selectedPart.mesh.position.x += dx;
+selectedPart.mesh.position.y += dy;
+selectedPart.mesh.position.z += dz;
+selectPart(selectedPart);
+}
+function refreshExplorer() {
+const list = document.getElementById('explorer-list');
+document.getElementById('part-counter').textContent = worldParts.length;
+list.innerHTML = '';
+worldParts.forEach(p => {
+const div = document.createElement('div');
+div.className = 'part-item' + (selectedPart === p ? ' selected' : '');
+div.innerHTML = <span>${p.name}</span><small>${p.shape}</small>;
+div.onclick = () => selectPart(p);
+list.appendChild(div);
+});
+}
+function selectPart(p) {
+selectedPart = p;
+refreshExplorer();
+const insp = document.getElementById('inspector');
+if (!p) { insp.style.display = 'none'; return; }
+insp.style.display = 'flex';
+document.getElementById('prop-name').value = p.name;
+document.getElementById('prop-shape').value = p.shape || 'box';
+document.getElementById('prop-type').value = p.type;
+document.getElementById('prop-color').value = p.color;
+document.getElementById('prop-px').value = p.mesh.position.x;
+document.getElementById('prop-py').value = p.mesh.position.y;
+document.getElementById('prop-pz').value = p.mesh.position.z;
+document.getElementById('prop-sx').value = p.size [0];
+document.getElementById('prop-sy').value = p.size [1];
+document.getElementById('prop-sz').value = p.size [2];
+}
+function applyProps() {
+if (!selectedPart) return;
+const newShape = document.getElementById('prop-shape').value;
+if (newShape !== selectedPart.shape) {
+selectedPart.shape = newShape;
+selectedPart.mesh.geometry.dispose();
+selectedPart.mesh.geometry = buildGeometryForShape(newShape);
+}
+selectedPart.name = document.getElementById('prop-name').value;
+selectedPart.type = document.getElementById('prop-type').value;
+selectedPart.color = document.getElementById('prop-color').value;
+selectedPart.mesh.material.color.set(selectedPart.color);
+selectedPart.mesh.position.set(
+parseFloat(document.getElementById('prop-px').value) || 0,
+parseFloat(document.getElementById('prop-py').value) || 0,
+parseFloat(document.getElementById('prop-pz').value) || 0
+);
+selectedPart.size = [
+Math.max(0.5, parseFloat(document.getElementById('prop-sx').value) || 1),
+Math.max(0.5, parseFloat(document.getElementById('prop-sy').value) || 1),
+Math.max(0.5, parseFloat(document.getElementById('prop-sz').value) || 1)
+];
+selectedPart.mesh.scale.set(...selectedPart.size);
+refreshExplorer();
+}
+function deleteSelected() {
+if (!selectedPart) return;
+scene.remove(selectedPart.mesh);
+worldParts = worldParts.filter(p => p !== selectedPart);
+selectPart(null);
+}
+function rebuildPlayerAvatar() {
+if (!scene) return;
+if (playerGroup) scene.remove(playerGroup);
+playerGroup = buildBlockyCharacter(currentProfile.skin, currentProfile.torso, currentProfile.legs, currentProfile.username);
+playerGroup.visible = isPlaying;
+scene.add(playerGroup);
+}
+function respawnPlayer() {
+const sp = worldParts.find(p => p.type === 'spawn');
+playerGroup.position.set(sp ? sp.mesh.position.x : 0, sp ? sp.mesh.position.y + sp.size [1] / 2 + 0.1 : 2, sp ? sp.mesh.position.z : 0);
+velY = 0;
+}
+function toggleStudioTest() {
+isPlaying = !isPlaying;
+const btn = document.getElementById('play-btn');
+const tip = document.getElementById('studio-tip');
+if (isPlaying) {
+btn.textContent = '■ Stop Test';
+btn.style.background = '#d9383a';
+tip.textContent = 'WASD / Arrows to move • Space to jump • Drag mouse to turn camera';
+playerGroup.visible = true;
+respawnPlayer();
+} else {
+btn.textContent = '▶ Test in Studio';
+btn.style.background = '#1f6feb';
+tip.textContent = 'Click any block on the left to add unlimited parts • Turn on Stamp Mode to click-place anywhere!';
+playerGroup.visible = false;
+}
+}
+function animate() {
+requestAnimationFrame(animate);
+if (isPlaying && playerGroup) {
+let speed = 0.14;
+let moveX = 0, moveZ = 0;
+if (keys['KeyW'] || keys['ArrowUp']) { moveX -= Math.sin(camYaw); moveZ -= Math.cos(camYaw); }
+if (keys['KeyS'] || keys['ArrowDown']) { moveX += Math.sin(camYaw); moveZ += Math.cos(camYaw); }
+if (keys['KeyA'] || keys['ArrowLeft']) { moveX -= Math.cos(camYaw); moveZ += Math.sin(camYaw); }
+if (keys['KeyD'] || keys['ArrowRight']) { moveX += Math.cos(camYaw); moveZ -= Math.sin(camYaw); }
+if (keys['Space'] && onGround) { velY = 0.24; onGround = false; }
+velY -= 0.012;
+playerGroup.position.y += velY;
+onGround = false;
+for (const p of worldParts) {
+const hx = p.size [0] / 2 + 0.4, hy = p.size [1] / 2, hz = p.size [2] / 2 + 0.4;
+const dx = Math.abs(playerGroup.position.x - p.mesh.position.x);
+const dz = Math.abs(playerGroup.position.z - p.mesh.position.z);
+const topY = p.mesh.position.y + hy, botY = p.mesh.position.y - hy;
+if (dx < hx && dz < hz && playerGroup.position.y <= topY && playerGroup.position.y + 2.8 >= botY) {
+if (p.type === 'kill') { respawnPlayer(); break; }
+if (p.type === 'speed') speed = 0.32;
+if (p.type === 'bounce') { velY = 0.45; onGround = false; continue; }
+if (p.type === 'tele') {
+const otherTele = worldParts.find(t => t.type === 'tele' && t !== p);
+if (otherTele) {
+playerGroup.position.set(otherTele.mesh.position.x, otherTele.mesh.position.y + otherTele.size [1] / 2 + 0.2, otherTele.mesh.position.z + 2.5);
+break;
+}
+}
+if (velY <= 0 && playerGroup.position.y >= topY - 0.5) {
+playerGroup.position.y = topY;
+velY = 0;
+onGround = true;
+}
+}
+}
+playerGroup.position.x += moveX * speed;
+playerGroup.position.z += moveZ * speed;
+if (moveX || moveZ) playerGroup.rotation.y = Math.atan2(moveX, moveZ);
+if (playerGroup.position.y < -25) respawnPlayer();
+camera.position.set(
+playerGroup.position.x + Math.sin(camYaw) * 9,
+playerGroup.position.y + 5,
+playerGroup.position.z + Math.cos(camYaw) * 9
+);
+camera.lookAt(playerGroup.position.x, playerGroup.position.y + 2, playerGroup.position.z);
+broadcastMyPosition();}
+renderer.render(scene, camera);
+}
+bootApp();  
+
+
+```
