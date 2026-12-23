@@ -494,7 +494,7 @@ function addScript(u){
 
 async function boot(){
   drawBlocks();drawShop();
-  const base=atob('aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS8=');
+ const base = 'https://jsdelivr.net' + 'npm/';
   try{
     await addScript(base+'three@0.128.0/build/three.min.js');
     init3D();
