@@ -1,1146 +1,973 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BloxForge — Online Sandbox & Studio</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background: #191b1d; color: #f2f4f5; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    header { background: #232527; border-bottom: 1px solid #393b3d; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
-    .brand { font-weight: 800; font-size: 20px; color: #fff; display: flex; align-items: center; gap: 8px; }
-    .brand span { background: #00b06f; padding: 2px 7px; border-radius: 4px; font-size: 13px; }
-    nav button { background: transparent; border: none; color: #bdbebe; font-size: 15px; font-weight: 600; padding: 14px 16px; cursor: pointer; border-bottom: 3px solid transparent; }
-    nav button.active, nav button:hover { color: #fff; border-bottom-color: #fff; }
-    .user-bar { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-    .bux-pill { background: #2f3235; padding: 5px 10px; border-radius: 14px; color: #00e68a; font-weight: 700; }
-    .btn { background: #00b06f; color: #fff; border: none; padding: 7px 12px; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 13px; }
-    .btn:hover { background: #009960; }
-    .btn-secondary { background: #393b3d; }
-    .btn-secondary:hover { background: #4a4d50; }
-    .btn-danger { background: #d9383a; }
-    .view { display: none; flex: 1; overflow-y: auto; padding: 24px; }
-    .view.active { display: flex; }
-
-    #auth-overlay { position: fixed; inset: 0; background: rgba(15,17,19,0.94); display: flex; align-items: center; justify-content: center; z-index: 50; }
-    .auth-box { background: #232527; border: 1px solid #393b3d; border-radius: 10px; padding: 28px; width: 380px; display: flex; flex-direction: column; gap: 12px; }
-    .auth-box h2 { text-align: center; }
-    .auth-box input { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 10px; border-radius: 5px; font-size: 14px; }
-    .auth-status { font-size: 13px; color: #ff6b6b; min-height: 20px; text-align: center; word-break: break-word; }
-
-    #view-games { flex-direction: column; gap: 18px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
-    .card { background: #232527; border: 1px solid #393b3d; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
-    .card-thumb { height: 120px; background: linear-gradient(135deg, #1f6feb, #00b06f); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; }
-    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-
-    #view-avatar { gap: 28px; align-items: flex-start; flex-wrap: wrap; }
-    .avatar-preview { width: 220px; background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .av-head { width: 46px; height: 46px; border-radius: 6px; background: #f5cd30; }
-    .av-mid { display: flex; gap: 4px; }
-    .av-arm { width: 22px; height: 68px; border-radius: 4px; background: #f5cd30; }
-    .av-torso { width: 56px; height: 68px; border-radius: 4px; background: #0d69ac; }
-    .av-legs { display: flex; gap: 4px; }
-    .av-leg { width: 26px; height: 68px; border-radius: 4px; background: #4b974b; }
-    .avatar-controls { background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 280px; }
-    .color-row { display: flex; justify-content: space-between; align-items: center; }
-
-    #view-play { padding: 0; overflow: hidden; flex-direction: column; }
-    .player-topbar { background: #232527; border-bottom: 1px solid #393b3d; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; }
-    #play-canvas-wrap { flex: 1; position: relative; }
-
-    #view-studio { padding: 0; overflow: hidden; }
-    .blocks-drawer { width: 255px; background: #202225; border-right: 1px solid #393b3d; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-    .blocks-drawer input { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 6px 8px; border-radius: 4px; font-size: 12px; }
-    .cat-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-    .cat-tabs button { background: #2f3235; border: none; color: #ccc; padding: 4px 7px; border-radius: 4px; font-size: 11px; cursor: pointer; }
-    .cat-tabs button.active { background: #00b06f; color: #fff; font-weight: 700; }
-    .blocks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow-y: auto; }
-    .block-tile { background: #2a2d30; border: 1px solid #3b3e42; border-radius: 5px; padding: 7px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; font-size: 11px; }
-    .block-tile:hover { border-color: #00b06f; background: #32363a; }
-    .block-tile.brush-active { border: 2px solid #00e68a; background: #1f3b2e; }
-    .block-swatch { width: 26px; height: 18px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.25); }
-
-    .studio-sidebar { width: 245px; background: #232527; border-left: 1px solid #393b3d; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-    .studio-main { flex: 1; display: flex; flex-direction: column; position: relative; }
-    .studio-toolbar { background: #2b2d30; border-bottom: 1px solid #393b3d; padding: 8px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    #studio-canvas-wrap { flex: 1; position: relative; }
-    .part-list { display: flex; flex-direction: column; gap: 4px; max-height: 170px; overflow-y: auto; }
-    .part-item { background: #191b1d; padding: 5px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between; }
-    .part-item.selected { background: #0d69ac; }
-    .prop-group { display: flex; flex-direction: column; gap: 6px; font-size: 12px; border-top: 1px solid #393b3d; padding-top: 8px; }
-    .prop-group input, .prop-group select { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 5px; border-radius: 4px; width: 100%; }
-    .hud-tip { position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.7); padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; }
-
-    .rbx-playerlist { position: absolute; top: 12px; right: 12px; width: 220px; background: rgba(25, 27, 29, 0.86); border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; overflow: hidden; backdrop-filter: blur(4px); z-index: 30; }
-    .rbx-pl-header { background: rgba(0, 0, 0, 0.6); padding: 7px 10px; font-size: 12px; font-weight: 700; color: #d4d6d8; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.12); }
-    .rbx-pl-row { padding: 7px 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    .rbx-pl-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #fff; }
-    .rbx-pl-badge { font-size: 10px; background: #00b06f; color: #fff; padding: 1px 5px; border-radius: 3px; }
-    .rbx-pl-bux { font-size: 12px; color: #00e68a; font-weight: 700; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloxForge Online</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#191b1d;color:#f2f4f5;height:100vh;display:flex;
+flex-direction:column;overflow:hidden}
+header{background:#232527;border-bottom:1px solid #393b3d;
+height:50px;display:flex;align-items:center;
+justify-content:space-between;padding:0 16px}
+.brand{font-weight:800;font-size:19px;display:flex;gap:8px}
+.brand span{background:#00b06f;padding:2px 6px;border-radius:4px;
+font-size:12px}
+nav button{background:none;border:none;color:#bdbebe;
+font-size:14px;font-weight:600;padding:13px 14px;cursor:pointer;
+border-bottom:3px solid transparent}
+nav button.active,nav button:hover{color:#fff;
+border-bottom-color:#fff}
+.user-bar{display:flex;align-items:center;gap:10px;font-size:13px}
+.bux{background:#2f3235;padding:4px 9px;border-radius:12px;
+color:#00e68a;font-weight:700}
+.btn{background:#00b06f;color:#fff;border:none;padding:7px 12px;
+border-radius:5px;font-weight:600;cursor:pointer;font-size:13px}
+.btn-s{background:#393b3d}
+.btn-d{background:#d9383a}
+.view{display:none;flex:1;overflow-y:auto;padding:20px}
+.view.active{display:flex}
+#auth-ov{position:fixed;inset:0;background:rgba(15,17,19,.95);
+display:flex;align-items:center;justify-content:center;z-index:50}
+.auth-box{background:#232527;border:1px solid #393b3d;
+border-radius:10px;padding:24px;width:360px;display:flex;
+flex-direction:column;gap:11px}
+.auth-box input{background:#191b1d;border:1px solid #393b3d;
+color:#fff;padding:9px;border-radius:5px;font-size:14px}
+#status{font-size:13px;color:#ff6b6b;text-align:center;
+min-height:18px;word-break:break-word}
+#view-games{flex-direction:column;gap:16px}
+.grid{display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:#232527;border:1px solid #393b3d;
+border-radius:8px;overflow:hidden;display:flex;
+flex-direction:column}
+.thumb{height:110px;
+background:linear-gradient(135deg,#1f6feb,#00b06f);
+display:flex;align-items:center;justify-content:center;
+font-weight:800;font-size:18px}
+.cbody{padding:12px;display:flex;flex-direction:column;gap:7px}
+#view-avatar{gap:24px;align-items:flex-start;flex-wrap:wrap}
+.av-prev{width:200px;background:#232527;border:1px solid #393b3d;
+border-radius:8px;padding:18px;display:flex;
+flex-direction:column;align-items:center;gap:5px}
+.av-h{width:44px;height:44px;border-radius:6px;background:#f5cd30}
+.av-m{display:flex;gap:4px}
+.av-a{width:20px;height:64px;border-radius:4px;background:#f5cd30}
+.av-t{width:52px;height:64px;border-radius:4px;background:#0d69ac}
+.av-l{display:flex;gap:4px}
+.av-lg{width:24px;height:64px;border-radius:4px;background:#4b974b}
+.av-ctrl{background:#232527;border:1px solid #393b3d;
+border-radius:8px;padding:18px;display:flex;
+flex-direction:column;gap:12px;min-width:260px}
+.crow{display:flex;justify-content:space-between;align-items:center}
+#view-play{padding:0;overflow:hidden;flex-direction:column}
+.pbar{background:#232527;border-bottom:1px solid #393b3d;
+padding:8px 14px;display:flex;justify-content:space-between;
+align-items:center}
+#play-wrap{flex:1;position:relative}
+#view-studio{padding:0;overflow:hidden}
+.drawer{width:245px;background:#202225;
+border-right:1px solid #393b3d;padding:10px;display:flex;
+flex-direction:column;gap:8px;overflow-y:auto}
+.drawer input{background:#191b1d;border:1px solid #393b3d;
+color:#fff;padding:6px;border-radius:4px;font-size:12px}
+.cats{display:flex;gap:4px;flex-wrap:wrap}
+.cats button{background:#2f3235;border:none;color:#ccc;
+padding:4px 6px;border-radius:4px;font-size:11px;cursor:pointer}
+.cats button.active{background:#00b06f;color:#fff;font-weight:700}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;
+overflow-y:auto}
+.btile{background:#2a2d30;border:1px solid #3b3e42;
+border-radius:5px;padding:6px;cursor:pointer;display:flex;
+flex-direction:column;align-items:center;gap:4px;
+text-align:center;font-size:11px}
+.btile:hover{border-color:#00b06f}
+.btile.on{border:2px solid #00e68a;background:#1f3b2e}
+.swatch{width:24px;height:16px;border-radius:3px}
+.smain{flex:1;display:flex;flex-direction:column;position:relative}
+.stool{background:#2b2d30;border-bottom:1px solid #393b3d;
+padding:7px 10px;display:flex;gap:7px;flex-wrap:wrap;
+align-items:center}
+#studio-wrap{flex:1;position:relative}
+.sside{width:235px;background:#232527;
+border-left:1px solid #393b3d;padding:10px;display:flex;
+flex-direction:column;gap:8px;overflow-y:auto}
+.plist{display:flex;flex-direction:column;gap:4px;
+max-height:160px;overflow-y:auto}
+.pitem{background:#191b1d;padding:5px 8px;border-radius:4px;
+font-size:12px;cursor:pointer;display:flex;
+justify-content:space-between}
+.pitem.sel{background:#0d69ac}
+.pgroup{display:flex;flex-direction:column;gap:5px;font-size:12px;
+border-top:1px solid #393b3d;padding-top:8px}
+.pgroup input,.pgroup select{background:#191b1d;
+border:1px solid #393b3d;color:#fff;padding:4px;
+border-radius:4px;width:100%}
+.tip{position:absolute;bottom:10px;left:10px;
+background:rgba(0,0,0,.7);padding:5px 10px;border-radius:6px;
+font-size:12px;pointer-events:none}
+.plist-hud{position:absolute;top:10px;right:10px;width:210px;
+background:rgba(25,27,29,.88);
+border:1px solid rgba(255,255,255,.16);border-radius:6px;
+overflow:hidden;z-index:30}
+.pl-hd{background:rgba(0,0,0,.6);padding:6px 10px;font-size:12px;
+font-weight:700;display:flex;justify-content:space-between}
+.pl-rw{padding:6px 10px;font-size:13px;display:flex;
+justify-content:space-between;
+border-top:1px solid rgba(255,255,255,.06)}
+.badge{font-size:10px;background:#00b06f;padding:1px 4px;
+border-radius:3px;margin-left:4px}
+</style>
 </head>
 <body>
 
-  <div id="auth-overlay">
-    <div class="auth-box">
-      <h2>BloxForge Online</h2>
-      <p style="font-size:13px;color:#9fa1a3;text-align:center;">Choose your Roblox-style username and sign up or play as guest.</p>
-      <input id="auth-username" type="text" maxlength="20" placeholder="Username (e.g. ShadowBlox26)" />
-      <input id="auth-email" type="email" placeholder="Email address" />
-      <input id="auth-password" type="password" placeholder="Password (min 6 characters)" />
-      <div style="display:flex;gap:8px;">
-        <button class="btn" style="flex:1;" onclick="handleAuth('login')">Log In</button>
-        <button class="btn btn-secondary" style="flex:1;" onclick="handleAuth('signup')">Sign Up</button>
-      </div>
-      <button class="btn" style="background:#1f6feb;" onclick="enterGuestMode()">▶ Play as Guest (Uses Username Above)</button>
-      <div id="auth-status" class="auth-status">Starting engine...</div>
+<div id="auth-ov">
+  <div class="auth-box">
+    <h2 style="text-align:center">BloxForge Online</h2>
+    <input id="in-user" maxlength="20" placeholder="Username">
+    <input id="in-email" type="email" placeholder="Email">
+    <input id="in-pass" type="password" placeholder="Password (6+)">
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="auth('login')">Log In</button>
+      <button class="btn btn-s" style="flex:1" onclick="auth('signup')">Sign Up</button>
+    </div>
+    <button class="btn" style="background:#1f6feb" onclick="guest()">Play as Guest</button>
+    <div id="status">Loading...</div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">BloxForge <span>ONLINE</span></div>
+  <nav>
+    <button id="t-games" class="active" onclick="tab('games',this)">Games</button>
+    <button id="t-avatar" onclick="tab('avatar',this)">Avatar</button>
+    <button id="t-studio" onclick="openStudio()">Create / Studio</button>
+  </nav>
+  <div class="user-bar">
+    <strong id="nav-user">Player</strong>
+    <span class="bux" id="nav-bux">100 B$</span>
+    <button class="btn btn-s" onclick="logout()">Log Out</button>
+  </div>
+</header>
+
+<section id="view-games" class="view active">
+  <div style="display:flex;justify-content:space-between">
+    <h2>Games & Worlds</h2>
+    <button class="btn btn-s" onclick="loadGames()">Refresh</button>
+  </div>
+  <div id="games-grid" class="grid"></div>
+</section>
+
+<section id="view-avatar" class="view">
+  <div class="av-prev">
+    <div id="p-head" class="av-h"></div>
+    <div class="av-m">
+      <div id="p-la" class="av-a"></div>
+      <div id="p-to" class="av-t"></div>
+      <div id="p-ra" class="av-a"></div>
+    </div>
+    <div class="av-l">
+      <div id="p-ll" class="av-lg"></div>
+      <div id="p-rl" class="av-lg"></div>
+    </div>
+  </div>
+  <div class="av-ctrl">
+    <h3>Customize Avatar</h3>
+    <div class="crow"><span>Head & Arms</span>
+      <input type="color" id="c-skin" value="#f5cd30" onchange="prevAv()"></div>
+    <div class="crow"><span>Torso</span>
+      <input type="color" id="c-torso" value="#0d69ac" onchange="prevAv()"></div>
+    <div class="crow"><span>Legs</span>
+      <input type="color" id="c-legs" value="#4b974b" onchange="prevAv()"></div>
+    <button class="btn" onclick="saveAv()">Save Avatar</button>
+    <span id="av-msg" style="font-size:12px;color:#00e68a"></span>
+  </div>
+</section>
+
+<section id="view-play" class="view">
+  <div class="pbar">
+    <div>
+      <strong id="pw-title">World</strong>
+      <span id="pw-dev" style="font-size:12px;color:#9fa1a3"></span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-s" onclick="respawn()">Respawn</button>
+      <button class="btn btn-d" onclick="leaveGame()">Leave Game</button>
+    </div>
+  </div>
+  <div id="play-wrap">
+    <div class="plist-hud">
+      <div class="pl-hd"><span id="pl-cnt">Players (1)</span><span>B$</span></div>
+      <div id="pl-rows"></div>
+    </div>
+    <div class="tip">WASD / Arrows to move • Space to jump • Drag to turn</div>
+  </div>
+</section>
+
+<section id="view-studio" class="view">
+  <div class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Blocks (52)</strong>
+      <button id="b-stamp" class="btn btn-s" style="padding:3px 6px;font-size:11px" onclick="toggleStamp()">Stamp: OFF</button>
+    </div>
+    <input id="b-search" placeholder="Search blocks..." oninput="drawBlocks()">
+    <div class="cats" id="cats">
+      <button class="active" onclick="setCat('All',this)">All</button>
+      <button onclick="setCat('Shapes',this)">Shapes</button>
+      <button onclick="setCat('Platforms',this)">Platforms</button>
+      <button onclick="setCat('Scripts',this)">Scripts</button>
+      <button onclick="setCat('Colors',this)">Colors</button>
+    </div>
+    <div class="bgrid" id="b-grid"></div>
+  </div>
+
+  <div class="smain">
+    <div class="stool">
+      <button class="btn btn-s" onclick="dupSel()">Duplicate</button>
+      <button class="btn btn-s" onclick="nudge(0,1,0)">Up +1</button>
+      <button class="btn btn-s" onclick="nudge(0,-1,0)">Down -1</button>
+      <input id="w-title" value="My Obby" style="background:#191b1d;border:1px solid #393b3d;color:#fff;padding:5px 8px;border-radius:4px">
+      <button class="btn" onclick="publish()">Save & Publish</button>
+      <button id="b-test" class="btn" style="background:#1f6feb" onclick="toggleTest()">Test</button>
+    </div>
+    <div id="studio-wrap">
+      <div class="tip" id="s-tip">Click blocks on left to add unlimited parts!</div>
     </div>
   </div>
 
-  <header>
-    <div class="brand">BloxForge <span>ONLINE</span></div>
-    <nav>
-      <button id="tab-games" class="active" onclick="switchTab('games', this)">Games</button>
-      <button id="tab-avatar" onclick="switchTab('avatar', this)">Avatar</button>
-      <button id="tab-studio" onclick="openStudioEditor()">Create / Studio</button>
-    </nav>
-    <div class="user-bar">
-      <span id="nav-username" style="font-weight:700;">Player</span>
-      <span class="bux-pill" id="nav-bux">100 B$</span>
-      <button class="btn btn-secondary" onclick="handleLogout()">Account / Log Out</button>
-    </div>
-  </header>
-
-  <section id="view-games" class="view active">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2>Community & Starter Worlds</h2>
-      <button class="btn btn-secondary" onclick="loadPublicGames()">Refresh Worlds</button>
-    </div>
-    <div id="games-grid" class="grid"></div>
-  </section>
-
-  <section id="view-avatar" class="view">
-    <div class="avatar-preview">
-      <div id="prev-head" class="av-head"></div>
-      <div class="av-mid">
-        <div id="prev-larm" class="av-arm"></div>
-        <div id="prev-torso" class="av-torso"></div>
-        <div id="prev-rarm" class="av-arm"></div>
-      </div>
-      <div class="av-legs">
-        <div id="prev-lleg" class="av-leg"></div>
-        <div id="prev-rleg" class="av-leg"></div>
-      </div>
-    </div>
-    <div class="avatar-controls">
-      <h3>Customize Avatar</h3>
-      <div class="color-row"><span>Head & Arms</span><input type="color" id="col-skin" value="#f5cd30" onchange="updateAvatarPreview()" /></div>
-      <div class="color-row"><span>Torso</span><input type="color" id="col-torso" value="#0d69ac" onchange="updateAvatarPreview()" /></div>
-      <div class="color-row"><span>Legs</span><input type="color" id="col-legs" value="#4b974b" onchange="updateAvatarPreview()" /></div>
-      <button class="btn" onclick="saveAvatarOnline()">Save Avatar</button>
-      <span id="avatar-msg" style="font-size:13px;color:#00e68a;"></span>
-    </div>
-  </section>
-
-  <section id="view-play" class="view">
-    <div class="player-topbar">
-      <div>
-        <strong id="playing-world-title">Playing World</strong>
-        <span id="playing-world-creator" style="font-size:12px;color:#9fa1a3;margin-left:8px;"></span>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-secondary" onclick="respawnPlayer()">Respawn</button>
-        <button class="btn btn-danger" onclick="leaveGame()">✕ Leave Game</button>
-      </div>
-    </div>
-    <div id="play-canvas-wrap">
-      <div id="rbx-playerlist" class="rbx-playerlist">
-        <div class="rbx-pl-header">
-          <span id="pl-count">Players (1)</span>
-          <span>B$</span>
+  <div class="sside">
+    <strong>Explorer (<span id="p-cnt">0</span>)</strong>
+    <div id="exp-list" class="plist"></div>
+    <div id="insp" class="pgroup" style="display:none">
+      <strong>Properties</strong>
+      <label>Name <input id="pr-name" oninput="applyPr()"></label>
+      <label>Shape
+        <select id="pr-shape" onchange="applyPr()">
+          <option value="box">Block</option>
+          <option value="sphere">Sphere</option>
+          <option value="cylinder">Cylinder</option>
+          <option value="wedge">Wedge</option>
+        </select>
+      </label>
+      <label>Behavior
+        <select id="pr-type" onchange="applyPr()">
+          <option value="part">Solid</option>
+          <option value="kill">Kill Brick</option>
+          <option value="spawn">Spawn</option>
+          <option value="speed">Speed Pad</option>
+          <option value="bounce">Bounce Pad</option>
+          <option value="tele">Teleporter</option>
+        </select>
+      </label>
+      <label>Color <input type="color" id="pr-col" oninput="applyPr()"></label>
+      <label>Position (X,Y,Z)
+        <div style="display:flex;gap:3px">
+          <input type="number" id="pr-px" step=".5" oninput="applyPr()">
+          <input type="number" id="pr-py" step=".5" oninput="applyPr()">
+          <input type="number" id="pr-pz" step=".5" oninput="applyPr()">
         </div>
-        <div id="pl-rows"></div>
-      </div>
-      <div class="hud-tip">WASD / Arrows to move • Space to jump • Drag mouse to turn camera</div>
+      </label>
+      <label>Size (W,H,D)
+        <div style="display:flex;gap:3px">
+          <input type="number" id="pr-sx" step=".5" min=".5" oninput="applyPr()">
+          <input type="number" id="pr-sy" step=".5" min=".5" oninput="applyPr()">
+          <input type="number" id="pr-sz" step=".5" min=".5" oninput="applyPr()">
+        </div>
+      </label>
+      <button class="btn btn-d" onclick="delSel()">Delete</button>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="view-studio" class="view">
-    <div class="blocks-drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Blocks Menu (52)</strong>
-        <button id="brush-toggle" class="btn btn-secondary" style="padding:3px 7px;font-size:11px;" onclick="toggleStampBrush()">Stamp: OFF</button>
-      </div>
-      <input id="block-search" type="text" placeholder="Search blocks (sphere, bridge...)" oninput="renderBlocksMenu()" />
-      <div class="cat-tabs" id="cat-tabs">
-        <button class="active" onclick="setBlockCat('All', this)">All</button>
-        <button onclick="setBlockCat('Shapes', this)">Shapes</button>
-        <button onclick="setBlockCat('Platforms', this)">Platforms</button>
-        <button onclick="setBlockCat('Scripts', this)">Scripts</button>
-        <button onclick="setBlockCat('Colors', this)">Colors</button>
-      </div>
-      <div class="blocks-grid" id="blocks-grid"></div>
-    </div>
+<script>
+// EDIT LINE 1 & EDIT LINE 2 WITH YOUR SUPABASE KEYS
+const SUPABASE_URL = 'https://vjzvunzdrivccjprgrzq.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_1V348FicfssvCi2S-g3yNw_t4rvLpGO';
 
-    <div class="studio-main">
-      <div class="studio-toolbar">
-        <button class="btn btn-secondary" onclick="duplicateSelected()">Duplicate</button>
-        <button class="btn btn-secondary" onclick="nudgeSelected(0, 1, 0)">Move Up +1</button>
-        <button class="btn btn-secondary" onclick="nudgeSelected(0, -1, 0)">Down -1</button>
-        <input id="world-title" type="text" value="My Classic Obby" style="background:#191b1d;border:1px solid #393b3d;color:#fff;padding:6px 10px;border-radius:4px;" />
-        <button class="btn" onclick="publishWorldOnline()">Save & Publish</button>
-        <button id="play-btn" class="btn" style="background:#1f6feb;" onclick="toggleStudioTest()">▶ Test in Studio</button>
-      </div>
-      <div id="studio-canvas-wrap">
-        <div class="hud-tip" id="studio-tip">Click any block on the left to add unlimited parts • Turn on Stamp Mode to click-place anywhere!</div>
-      </div>
-    </div>
+const B_LIST = [
+  ['Block','Shapes','box','part','#a3a2a5',[3,1,3]],
+  ['Cube 4x4','Shapes','box','part','#0d69ac',[4,4,4]],
+  ['Sphere','Shapes','sphere','part','#f5cd30',[3,3,3]],
+  ['Giant Orb','Shapes','sphere','part','#9b59b6',[6,6,6]],
+  ['Cylinder','Shapes','cylinder','part','#e67e22',[3,2,3]],
+  ['Pillar','Shapes','cylinder','part','#ecf0f1',[2,8,2]],
+  ['Wedge Ramp','Shapes','wedge','part','#2ecc71',[4,2,4]],
+  ['Steep Ramp','Shapes','wedge','part','#e74c3c',[4,4,4]],
+  ['Stone Wall','Shapes','box','part','#636e72',[8,5,1]],
+  ['Truss','Shapes','box','part','#2d3436',[1,8,1]],
+  ['Long Bridge','Platforms','box','part','#8e5b32',[4,0.8,14]],
+  ['Mega Bridge','Platforms','box','part','#a0522d',[5,0.8,24]],
+  ['Wide Plat','Platforms','box','part','#4b974b',[12,1,12]],
+  ['Baseplate','Platforms','box','part','#27ae60',[24,1,24]],
+  ['Beam','Platforms','box','part','#f1c40f',[1.2,0.8,12]],
+  ['Tightrope','Platforms','box','part','#e67e22',[0.7,0.7,15]],
+  ['Small Pad','Platforms','box','part','#3498db',[2,0.8,2]],
+  ['Round Pad','Platforms','cylinder','part','#1abc9c',[3.5,0.6,3.5]],
+  ['Stair Step','Platforms','box','part','#95a5a6',[4,0.8,2]],
+  ['Island','Platforms','box','part','#55efc4',[8,2,8]],
+  ['Spawn Pad','Scripts','box','spawn','#bdc3c7',[4,0.5,4]],
+  ['Kill Lava','Scripts','box','kill','#d9383a',[6,1,3]],
+  ['Lava Pool','Scripts','box','kill','#c0392b',[14,0.6,14]],
+  ['Kill Bar','Scripts','cylinder','kill','#ff3838',[1.2,1.2,10]],
+  ['Speed Pad','Scripts','box','speed','#00d2d3',[4,0.5,6]],
+  ['Bounce Pad','Scripts','cylinder','bounce','#ff9ff3',[3.5,0.6,3.5]],
+  ['Teleporter','Scripts','cylinder','tele','#5f27cd',[3.5,0.6,3.5]],
+  ['Goal Gold','Scripts','box','part','#f5cd30',[5,1,5]],
+  ['Bright Red','Colors','box','part','#c4281c',[3,1,3]],
+  ['Bright Blue','Colors','box','part','#0d69ac',[3,1,3]],
+  ['Yellow','Colors','box','part','#f5cd30',[3,1,3]],
+  ['Green','Colors','box','part','#4b974b',[3,1,3]],
+  ['Orange','Colors','box','part','#da8541',[3,1,3]],
+  ['Violet','Colors','box','part','#6b327c',[3,1,3]],
+  ['Hot Pink','Colors','box','part','#ff00bf',[3,1,3]],
+  ['Lime','Colors','box','part','#00ff00',[3,1,3]],
+  ['Electric','Colors','box','part','#0989cf',[3,1,3]],
+  ['Cyan','Colors','box','part','#04afec',[3,1,3]],
+  ['Teal','Colors','box','part','#12eed4',[3,1,3]],
+  ['Mint','Colors','box','part','#b1e5a6',[3,1,3]],
+  ['Camo','Colors','box','part','#3a7d15',[3,1,3]],
+  ['Earth','Colors','box','part','#27462d',[3,1,3]],
+  ['Sand','Colors','box','part','#e29b40',[3,1,3]],
+  ['Brick','Colors','box','part','#d7c59a',[3,1,3]],
+  ['Brown','Colors','box','part','#694028',[3,1,3]],
+  ['Dark Grey','Colors','box','part','#635f62',[3,1,3]],
+  ['Med Grey','Colors','box','part','#a3a2a5',[3,1,3]],
+  ['White','Colors','box','part','#f8f8f8',[3,1,3]],
+  ['Black','Colors','box','part','#111111',[3,1,3]],
+  ['Gold','Colors','box','part','#efbe38',[3,1,3]],
+  ['Magenta','Colors','box','part','#ff00ff',[3,1,3]],
+  ['Indigo','Colors','box','part','#21177d',[3,1,3]]
+];
 
-    <div class="studio-sidebar">
-      <strong>Explorer (<span id="part-counter">0</span>)</strong>
-      <div id="explorer-list" class="part-list"></div>
-      <div id="inspector" class="prop-group" style="display:none;">
-        <strong>Properties</strong>
-        <label>Name <input id="prop-name" oninput="applyProps()" /></label>
-        <label>Shape
-          <select id="prop-shape" onchange="applyProps()">
-            <option value="box">Block / Platform</option>
-            <option value="sphere">Sphere / Ball</option>
-            <option value="cylinder">Cylinder / Pillar</option>
-            <option value="wedge">Wedge / Ramp</option>
-          </select>
-        </label>
-        <label>Behavior
-          <select id="prop-type" onchange="applyProps()">
-            <option value="part">Normal Solid</option>
-            <option value="kill">Kill Brick (Lava)</option>
-            <option value="spawn">Spawn Location</option>
-            <option value="speed">Speed Boost Pad</option>
-            <option value="bounce">Super Jump Pad</option>
-            <option value="tele">Teleporter Pad</option>
-          </select>
-        </label>
-        <label>Color <input type="color" id="prop-color" oninput="applyProps()" /></label>
-        <label>Position (X, Y, Z)
-          <div style="display:flex;gap:4px;">
-            <input type="number" id="prop-px" step="0.5" oninput="applyProps()" />
-            <input type="number" id="prop-py" step="0.5" oninput="applyProps()" />
-            <input type="number" id="prop-pz" step="0.5" oninput="applyProps()" />
-          </div>
-        </label>
-        <label>Size (W, H, D)
-          <div style="display:flex;gap:4px;">
-            <input type="number" id="prop-sx" step="0.5" min="0.5" oninput="applyProps()" />
-            <input type="number" id="prop-sy" step="0.5" min="0.5" oninput="applyProps()" />
-            <input type="number" id="prop-sz" step="0.5" min="0.5" oninput="applyProps()" />
-          </div>
-        </label>
-        <button class="btn btn-danger" onclick="deleteSelected()">Delete Part</button>
-      </div>
-    </div>
-  </section>
+let actCat='All', stampOn=false, selItem=B_LIST[0];
+let sb=null, curUser=null, roomCh=null, worldDev='';
+const remotes={}, statusEl=document.getElementById('status');
+let prof=JSON.parse(localStorage.getItem('bf_p')||'null');
+if(!prof||prof.username==='Builder'){
+  prof={username:'Player_'+Math.floor(1000+Math.random()*9000),
+    skin:'#f5cd30',torso:'#0d69ac',legs:'#4b974b',bux:100};
+}
+const peerId='p_'+Math.random().toString(36).slice(2,9);
 
-  <script>
-    // =========================================================
-    // EDIT LINE 1 AND EDIT LINE 2 BELOW WITH YOUR SUPABASE KEYS
-    // =========================================================
-    const SUPABASE_URL = 'https://vjzvunzdrivccjprgrzq.supabase.co'; // <-- EDIT LINE 1
-    const SUPABASE_ANON_KEY = 'sb_publishable_1V348FicfssvCi2S-g3yNw_t4rvLpGO'; // <-- EDIT LINE 2
+function addScript(u){
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src=u;s.onload=res;s.onerror=rej;
+    document.head.appendChild(s);
+  });
+}
 
-    const BLOCK_CATALOG = [
-      { name: 'Standard Block', cat: 'Shapes', shape: 'box', type: 'part', color: '#a3a2a5', size: [3, 1, 3] },
-      { name: 'Cube 4x4x4', cat: 'Shapes', shape: 'box', type: 'part', color: '#0d69ac', size: [4, 4, 4] },
-      { name: 'Sphere Ball', cat: 'Shapes', shape: 'sphere', type: 'part', color: '#f5cd30', size: [3, 3, 3] },
-      { name: 'Giant Orb', cat: 'Shapes', shape: 'sphere', type: 'part', color: '#9b59b6', size: [6, 6, 6] },
-      { name: 'Cylinder Drum', cat: 'Shapes', shape: 'cylinder', type: 'part', color: '#e67e22', size: [3, 2, 3] },
-      { name: 'Tall Pillar', cat: 'Shapes', shape: 'cylinder', type: 'part', color: '#ecf0f1', size: [2, 8, 2] },
-      { name: 'Wedge Ramp', cat: 'Shapes', shape: 'wedge', type: 'part', color: '#2ecc71', size: [4, 2, 4] },
-      { name: 'Steep Ramp', cat: 'Shapes', shape: 'wedge', type: 'part', color: '#e74c3c', size: [4, 4, 4] },
-      { name: 'Stone Wall', cat: 'Shapes', shape: 'box', type: 'part', color: '#636e72', size: [8, 5, 1] },
-      { name: 'Thin Truss', cat: 'Shapes', shape: 'box', type: 'part', color: '#2d3436', size: [1, 8, 1] },
-
-      { name: 'Long Bridge', cat: 'Platforms', shape: 'box', type: 'part', color: '#8e5b32', size: [4, 0.8, 14] },
-      { name: 'Mega Bridge', cat: 'Platforms', shape: 'box', type: 'part', color: '#a0522d', size: [5, 0.8, 24] },
-      { name: 'Wide Platform', cat: 'Platforms', shape: 'box', type: 'part', color: '#4b974b', size: [12, 1, 12] },
-      { name: 'Sky Baseplate', cat: 'Platforms', shape: 'box', type: 'part', color: '#27ae60', size: [24, 1, 24] },
-      { name: 'Narrow Beam', cat: 'Platforms', shape: 'box', type: 'part', color: '#f1c40f', size: [1.2, 0.8, 12] },
-      { name: 'Tightrope', cat: 'Platforms', shape: 'box', type: 'part', color: '#e67e22', size: [0.7, 0.7, 15] },
-      { name: 'Small Pad', cat: 'Platforms', shape: 'box', type: 'part', color: '#3498db', size: [2, 0.8, 2] },
-      { name: 'Round Pad', cat: 'Platforms', shape: 'cylinder', type: 'part', color: '#1abc9c', size: [3.5, 0.6, 3.5] },
-      { name: 'Stair Step', cat: 'Platforms', shape: 'box', type: 'part', color: '#95a5a6', size: [4, 0.8, 2] },
-      { name: 'Floating Island', cat: 'Platforms', shape: 'box', type: 'part', color: '#55efc4', size: [8, 2, 8] },
-
-      { name: 'Spawn Pad', cat: 'Scripts', shape: 'box', type: 'spawn', color: '#bdc3c7', size: [4, 0.5, 4] },
-      { name: 'Kill Lava', cat: 'Scripts', shape: 'box', type: 'kill', color: '#d9383a', size: [6, 1, 3] },
-      { name: 'Lava Pool', cat: 'Scripts', shape: 'box', type: 'kill', color: '#c0392b', size: [14, 0.6, 14] },
-      { name: 'Kill Spinner Bar', cat: 'Scripts', shape: 'cylinder', type: 'kill', color: '#ff3838', size: [1.2, 1.2, 10] },
-      { name: 'Speed Boost Pad', cat: 'Scripts', shape: 'box', type: 'speed', color: '#00d2d3', size: [4, 0.5, 6] },
-      { name: 'Super Jump Pad', cat: 'Scripts', shape: 'cylinder', type: 'bounce', color: '#ff9ff3', size: [3.5, 0.6, 3.5] },
-      { name: 'Teleporter Pad', cat: 'Scripts', shape: 'cylinder', type: 'tele', color: '#5f27cd', size: [3.5, 0.6, 3.5] },
-      { name: 'Gold Goal Block', cat: 'Scripts', shape: 'box', type: 'part', color: '#f5cd30', size: [5, 1, 5] },
-
-      { name: 'Bright Red', cat: 'Colors', shape: 'box', type: 'part', color: '#c4281c', size: [3, 1, 3] },
-      { name: 'Bright Blue', cat: 'Colors', shape: 'box', type: 'part', color: '#0d69ac', size: [3, 1, 3] },
-      { name: 'Bright Yellow', cat: 'Colors', shape: 'box', type: 'part', color: '#f5cd30', size: [3, 1, 3] },
-      { name: 'Bright Green', cat: 'Colors', shape: 'box', type: 'part', color: '#4b974b', size: [3, 1, 3] },
-      { name: 'Bright Orange', cat: 'Colors', shape: 'box', type: 'part', color: '#da8541', size: [3, 1, 3] },
-      { name: 'Bright Violet', cat: 'Colors', shape: 'box', type: 'part', color: '#6b327c', size: [3, 1, 3] },
-      { name: 'Hot Pink', cat: 'Colors', shape: 'box', type: 'part', color: '#ff00bf', size: [3, 1, 3] },
-      { name: 'Lime Green', cat: 'Colors', shape: 'box', type: 'part', color: '#00ff00', size: [3, 1, 3] },
-      { name: 'Electric Blue', cat: 'Colors', shape: 'box', type: 'part', color: '#0989cf', size: [3, 1, 3] },
-      { name: 'Cyan', cat: 'Colors', shape: 'box', type: 'part', color: '#04afec', size: [3, 1, 3] },
-      { name: 'Teal', cat: 'Colors', shape: 'box', type: 'part', color: '#12eed4', size: [3, 1, 3] },
-      { name: 'Mint', cat: 'Colors', shape: 'box', type: 'part', color: '#b1e5a6', size: [3, 1, 3] },
-      { name: 'Camo Green', cat: 'Colors', shape: 'box', type: 'part', color: '#3a7d15', size: [3, 1, 3] },
-      { name: 'Earth Green', cat: 'Colors', shape: 'box', type: 'part', color: '#27462d', size: [3, 1, 3] },
-      { name: 'Sand Yellow', cat: 'Colors', shape: 'box', type: 'part', color: '#e29b40', size: [3, 1, 3] },
-      { name: 'Brick Yellow', cat: 'Colors', shape: 'box', type: 'part', color: '#d7c59a', size: [3, 1, 3] },
-      { name: 'Reddish Brown', cat: 'Colors', shape: 'box', type: 'part', color: '#694028', size: [3, 1, 3] },
-      { name: 'Dark Stone Grey', cat: 'Colors', shape: 'box', type: 'part', color: '#635f62', size: [3, 1, 3] },
-      { name: 'Medium Stone Grey', cat: 'Colors', shape: 'box', type: 'part', color: '#a3a2a5', size: [3, 1, 3] },
-      { name: 'Institutional White', cat: 'Colors', shape: 'box', type: 'part', color: '#f8f8f8', size: [3, 1, 3] },
-      { name: 'Really Black', cat: 'Colors', shape: 'box', type: 'part', color: '#111111', size: [3, 1, 3] },
-      { name: 'Gold Metal', cat: 'Colors', shape: 'box', type: 'part', color: '#efbe38', size: [3, 1, 3] },
-      { name: 'Neon Magenta', cat: 'Colors', shape: 'box', type: 'part', color: '#ff00ff', size: [3, 1, 3] },
-      { name: 'Deep Indigo', cat: 'Colors', shape: 'box', type: 'part', color: '#21177d', size: [3, 1, 3] }
-    ];
-
-    let activeBlockCat = 'All';
-    let stampBrushActive = false;
-    let selectedCatalogItem = BLOCK_CATALOG[0];
-
-    let sb = null;
-    let currentUser = null;
-    let worldChannel = null;
-    let currentWorldCreator = '';
-    const remotePlayers = {};
-
-    let storedProfile = JSON.parse(localStorage.getItem('bf_profile') || 'null');
-    if (storedProfile && storedProfile.username === 'Builder') {
-      localStorage.removeItem('bf_profile');
-      storedProfile = null;
+async function boot(){
+  drawBlocks();
+  const base=atob('aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS8=');
+  try{
+    await addScript(base+'three@0.128.0/build/three.min.js');
+    init3D();
+  }catch(e){
+    statusEl.textContent='3D failed to load. Check internet.';
+  }
+  try{
+    const p2='@supabase/supabase-js@2/dist/umd/supabase.min.js';
+    await addScript(base+p2);
+  }catch(e){
+    statusEl.textContent='Offline mode: click Play as Guest!';
+    return;
+  }
+  if(SUPABASE_URL.includes('PASTE_YOUR')){
+    statusEl.textContent='Paste Supabase keys or click Play as Guest.';
+  }else if(SUPABASE_ANON_KEY.includes('PASTE_YOUR')){
+    statusEl.textContent='Paste Anon Key or click Play as Guest.';
+  }else{
+    try{
+      sb=window.supabase.createClient(
+        SUPABASE_URL.trim(),SUPABASE_ANON_KEY.trim());
+      statusEl.style.color='#00e68a';
+      statusEl.textContent='Connected! Sign up, log in, or play.';
+    }catch(e){
+      statusEl.textContent='Key error: '+e.message;
     }
+  }
+}
 
-    let currentProfile = storedProfile || {
-      username: 'Player_' + Math.floor(1000 + Math.random() * 9000),
-      skin: '#f5cd30', torso: '#0d69ac', legs: '#4b974b', bux: 100
+function setCat(c,b){
+  actCat=c;
+  document.querySelectorAll('#cats button').forEach(x=>{
+    x.classList.remove('active');
+  });
+  if(b)b.classList.add('active');
+  drawBlocks();
+}
+
+function toggleStamp(){
+  stampOn=!stampOn;
+  const b=document.getElementById('b-stamp');
+  b.textContent=stampOn?'Stamp: ON':'Stamp: OFF';
+  b.style.background=stampOn?'#00b06f':'#393b3d';
+  drawBlocks();
+}
+
+function drawBlocks(){
+  const g=document.getElementById('b-grid');
+  const q=(document.getElementById('b-search').value||'').toLowerCase();
+  g.innerHTML='';
+  B_LIST.filter(x=>(actCat==='All'||x[1]===actCat)&&
+    x[0].toLowerCase().includes(q)).forEach(it=>{
+    const d=document.createElement('div');
+    d.className='btile'+(stampOn&&selItem===it?' on':'');
+    const r=it[2]==='sphere'?'50%':it[2]==='cylinder'?'8px':'3px';
+    d.innerHTML='<div class="swatch" style="background:'+it[4]+
+      ';border-radius:'+r+'"></div><strong>'+it[0]+'</strong>';
+    d.onclick=()=>{
+      selItem=it;drawBlocks();
+      const off=(parts.length%6)*1.5;
+      const p=mkPart(it[0]+'_'+(parts.length+1),it[3],it[4],
+        [off,it[5][1]/2+0.5,0],[...it[5]],it[2]);
+      selPart(p);
     };
-    const peerId = 'peer_' + Math.random().toString(36).slice(2, 10);
-    const statusBox = document.getElementById('auth-status');
+    g.appendChild(d);
+  });
+}
 
-    function loadScript(src) {
-      return new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = src;
-        s.onload = resolve;
-        s.onerror = reject;
-        document.head.appendChild(s);
+function cleanName(r,em){
+  let c=(r||'').trim().replace(/[^a-zA-Z0-9_]/g,'');
+  if(!c&&em)c=em.split('@')[0].replace(/[^a-zA-Z0-9_]/g,'');
+  return c.slice(0,20)||'Player_'+Math.floor(1000+Math.random()*9000);
+}
+
+function syncUI(){
+  document.getElementById('nav-user').textContent=prof.username;
+  document.getElementById('nav-bux').textContent=(prof.bux||100)+' B$';
+  document.getElementById('c-skin').value=prof.skin;
+  document.getElementById('c-torso').value=prof.torso;
+  document.getElementById('c-legs').value=prof.legs;
+  localStorage.setItem('bf_p',JSON.stringify(prof));
+  prevAv();mkAvatar();
+}
+
+function guest(){
+  const t=document.getElementById('in-user').value.trim();
+  if(t)prof.username=cleanName(t);
+  document.getElementById('auth-ov').style.display='none';
+  syncUI();loadGames();
+}
+
+async function auth(mode){
+  statusEl.style.color='#ff6b6b';
+  if(!sb){statusEl.textContent='Click Play as Guest above!';return;}
+  const em=document.getElementById('in-email').value.trim();
+  const pw=document.getElementById('in-pass').value;
+  const ru=document.getElementById('in-user').value.trim();
+  if(mode==='signup'&&ru.length<3){
+    statusEl.textContent='Enter a username (3+ chars).';return;
+  }
+  if(!em.includes('@')){
+    statusEl.textContent='Enter a valid email.';return;
+  }
+  if(pw.length<6){
+    statusEl.textContent='Password needs 6+ chars.';return;
+  }
+  const nm=cleanName(ru,em);
+  statusEl.style.color='#f5cd30';
+  statusEl.textContent='Connecting...';
+  try{
+    if(mode==='signup'){
+      const {data,error}=await sb.auth.signUp({
+        email:em,password:pw,options:{data:{username:nm}}
       });
+      if(error){statusEl.style.color='#ff6b6b';
+        statusEl.textContent=error.message;return;}
+      if(!data.session){statusEl.style.color='#ff6b6b';
+        statusEl.textContent='Turn OFF Confirm email in Supabase!';
+        return;}
+      prof.username=nm;
+      await sb.from('profiles').upsert({id:data.user.id,
+        username:nm,skin:prof.skin,torso:prof.torso,
+        legs:prof.legs,bux:100});
+      startSess(data.user,nm);
+    }else{
+      const {data,error}=await sb.auth.signInWithPassword({
+        email:em,password:pw});
+      if(error){statusEl.style.color='#ff6b6b';
+        statusEl.textContent=error.message;return;}
+      const m=data.user.user_metadata&&
+        data.user.user_metadata.username;
+      startSess(data.user,m||cleanName(ru,em));
     }
+  }catch(e){statusEl.style.color='#ff6b6b';
+    statusEl.textContent='Error: '+e.message;}
+}
 
-    async function bootApp() {
-      renderBlocksMenu();
-      const cdn = 'https://' + 'cdn.' + 'jsdelivr.' + 'net/npm/';
-      try {
-        await loadScript(cdn + 'three@0.128.0/build/three.min.js');
-        init3D();
-      } catch (e) {
-        statusBox.textContent = '3D script failed to load. Check internet connection.';
-      }
+async function startSess(u,fb){
+  curUser=u;
+  document.getElementById('auth-ov').style.display='none';
+  const {data}=await sb.from('profiles').select('*')
+    .eq('id',u.id).single();
+  if(data&&data.username&&data.username!=='Builder')prof=data;
+  else{
+    prof.username=fb||cleanName('',u.email);
+    await sb.from('profiles').upsert({id:u.id,
+      username:prof.username,skin:prof.skin,torso:prof.torso,
+      legs:prof.legs,bux:100});
+  }
+  syncUI();loadGames();
+}
 
-      try {
-        await loadScript(cdn + '@supabase/supabase-js@2/dist/umd/supabase.min.js');
-      } catch (e) {
-        statusBox.textContent = 'Online login script blocked—click "Play as Guest" to play!';
-        return;
-      }
+async function logout(){
+  leaveRoom();
+  if(sb&&curUser)await sb.auth.signOut();
+  curUser=null;
+  document.getElementById('auth-ov').style.display='flex';
+}
 
-      if (SUPABASE_URL.includes('PASTE_YOUR_PROJECT_URL') || !SUPABASE_URL.startsWith('http')) {
-        statusBox.textContent = 'Paste your Supabase Project URL into EDIT LINE 1, or click Play as Guest.';
-      } else if (SUPABASE_ANON_KEY.includes('PASTE_YOUR_ANON_KEY')) {
-        statusBox.textContent = 'Paste your Supabase Anon Key into EDIT LINE 2, or click Play as Guest.';
-      } else {
-        try {
-          sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
-          statusBox.style.color = '#00e68a';
-          statusBox.textContent = 'Online database connected! Type your username, email & password.';
-        } catch (e) {
-          statusBox.textContent = 'Supabase key error: ' + e.message;
+function mkTag(txt){
+  const c=document.createElement('canvas');
+  c.width=256;c.height=64;
+  const x=c.getContext('2d');
+  x.fillStyle='rgba(0,0,0,.6)';x.fillRect(18,12,220,40);
+  x.font='bold 24px sans-serif';x.fillStyle='#fff';
+  x.textAlign='center';x.fillText(txt,128,40);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:new THREE.CanvasTexture(c),transparent:true}));
+  sp.scale.set(3.2,0.8,1);sp.position.set(0,3.6,0);
+  return sp;
+}
+
+function mkChar(sk,to,lg,nm){
+  const g=new THREE.Group();
+  const m1=new THREE.MeshLambertMaterial({color:sk||'#f5cd30'});
+  const m2=new THREE.MeshLambertMaterial({color:to||'#0d69ac'});
+  const m3=new THREE.MeshLambertMaterial({color:lg||'#4b974b'});
+  const bx=(w,h,d,m,x,y,z)=>{
+    const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+    o.position.set(x,y,z);g.add(o);
+  };
+  bx(.8,.8,.8,m1,0,2.6,0);bx(1.2,1.2,.6,m2,0,1.6,0);
+  bx(.5,1.2,.5,m1,-.9,1.6,0);bx(.5,1.2,.5,m1,.9,1.6,0);
+  bx(.55,1,.55,m3,-.32,.5,0);bx(.55,1,.55,m3,.32,.5,0);
+  if(nm)g.add(mkTag(nm));
+  return g;
+}
+
+function drawPList(arr){
+  const r=document.getElementById('pl-rows');
+  document.getElementById('pl-cnt').textContent='Players ('+arr.length+')';
+  r.innerHTML='';
+  arr.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='pl-rw';
+    const b=p.username===worldDev?'<span class="badge">DEV</span>':'';
+    d.innerHTML='<span>'+p.username+b+'</span>'+
+      '<span style="color:#00e68a;font-weight:700">'+(p.bux||100)+'</span>';
+    r.appendChild(d);
+  });
+}
+
+function joinRoom(wName){
+  leaveRoom();
+  const me=[{username:prof.username,bux:prof.bux||100}];
+  drawPList(me);
+  if(!sb)return;
+  const k='bf_'+wName.replace(/[^a-zA-Z0-9]/g,'_');
+  roomCh=sb.channel(k,{config:{broadcast:{self:false},presence:{key:peerId}}});
+  roomCh.on('presence',{event:'sync'},()=>{
+    const st=roomCh.presenceState(),list=[],ids=new Set();
+    Object.keys(st).forEach(id=>{
+      if(st[id]&&st[id][0]){list.push(st[id][0]);ids.add(id);}
+    });
+    Object.keys(remotes).forEach(id=>{
+      if(!ids.has(id)){scene.remove(remotes[id]);delete remotes[id];}
+    });
+    drawPList(list.length?list:me);
+  }).on('broadcast',{event:'mv'},({payload:p})=>{
+    if(!p||p.id===peerId||!scene)return;
+    if(!remotes[p.id]){
+      remotes[p.id]=mkChar(p.sk,p.to,p.lg,p.nm);
+      scene.add(remotes[p.id]);
+    }
+    remotes[p.id].position.set(p.x,p.y,p.z);
+    remotes[p.id].rotation.y=p.ry||0;
+  }).subscribe(async s=>{
+    if(s==='SUBSCRIBED')await roomCh.track({
+      username:prof.username,bux:prof.bux||100});
+  });
+}
+
+function leaveRoom(){
+  Object.keys(remotes).forEach(k=>{
+    if(scene)scene.remove(remotes[k]);delete remotes[k];
+  });
+  if(roomCh&&sb){sb.removeChannel(roomCh);roomCh=null;}
+}
+
+let lastSend=0;
+function sendPos(){
+  if(!roomCh||!playing||!pGrp)return;
+  const n=performance.now();
+  if(n-lastSend<80)return;lastSend=n;
+  roomCh.send({type:'broadcast',event:'mv',payload:{
+    id:peerId,nm:prof.username,sk:prof.skin,to:prof.torso,
+    lg:prof.legs,x:pGrp.position.x,y:pGrp.position.y,
+    z:pGrp.position.z,ry:pGrp.rotation.y
+  }});
+}
+
+async function saveAv(){
+  prof.skin=document.getElementById('c-skin').value;
+  prof.torso=document.getElementById('c-torso').value;
+  prof.legs=document.getElementById('c-legs').value;
+  syncUI();
+  if(curUser&&sb){
+    const {error}=await sb.from('profiles').update({
+      skin:prof.skin,torso:prof.torso,legs:prof.legs
+    }).eq('id',curUser.id);
+    document.getElementById('av-msg').textContent=error?error.message:'Saved!';
+  }else document.getElementById('av-msg').textContent='Saved locally!';
+}
+
+async function publish(){
+  const t=document.getElementById('w-title').value.trim()||'My World';
+  const md=parts.map(p=>({name:p.name,type:p.type,
+    shape:p.shape||'box',color:p.color,
+    pos:[p.mesh.position.x,p.mesh.position.y,p.mesh.position.z],
+    size:[...p.size]}));
+  const loc=JSON.parse(localStorage.getItem('bf_w')||'[]')
+    .filter(x=>x.title!==t);
+  loc.unshift({title:t,creator_name:prof.username,map_data:md});
+  localStorage.setItem('bf_w',JSON.stringify(loc));
+  if(curUser&&sb){
+    const {error}=await sb.from('worlds').upsert({
+      owner_id:curUser.id,creator_name:prof.username,
+      title:t,map_data:md},{onConflict:'owner_id,title'});
+    alert(error?error.message:'Published online!');
+  }else alert('Saved to Games tab!');
+  loadGames();
+}
+
+function starters(){
+  return[
+    {title:'Classic Lava Obby',creator_name:'BloxForge',map_data:[
+      {name:'Base',type:'part',shape:'box',color:'#4b974b',pos:[0,-.5,0],size:[30,1,30]},
+      {name:'Spawn',type:'spawn',shape:'box',color:'#a3a2a5',pos:[0,.25,0],size:[4,.5,4]},
+      {name:'Lava',type:'kill',shape:'box',color:'#d9383a',pos:[0,.5,-6],size:[8,1,2]},
+      {name:'Speed',type:'speed',shape:'box',color:'#00d2d3',pos:[0,1.2,-10],size:[4,.6,5]},
+      {name:'Bridge',type:'part',shape:'box',color:'#8e5b32',pos:[0,1.5,-19],size:[3,.8,12]},
+      {name:'Goal',type:'part',shape:'box',color:'#f5cd30',pos:[0,2.5,-28],size:[6,1,6]}
+    ]},
+    {title:'Sphere Bounce Park',creator_name:'BloxForge',map_data:[
+      {name:'Base',type:'part',shape:'box',color:'#3b82f6',pos:[0,-.5,0],size:[34,1,34]},
+      {name:'Spawn',type:'spawn',shape:'box',color:'#a3a2a5',pos:[0,.25,8],size:[4,.5,4]},
+      {name:'Bounce',type:'bounce',shape:'cylinder',color:'#ff9ff3',pos:[0,.3,0],size:[4,.6,4]},
+      {name:'Orb',type:'part',shape:'sphere',color:'#f5cd30',pos:[0,5,-7],size:[6,6,6]},
+      {name:'Sky',type:'part',shape:'box',color:'#10b981',pos:[0,7,-15],size:[8,1,8]}
+    ]}
+  ];
+}
+
+async function loadGames(){
+  const g=document.getElementById('games-grid');
+  let all=[...JSON.parse(localStorage.getItem('bf_w')||'[]'),...starters()];
+  if(sb){
+    const {data}=await sb.from('worlds').select('*')
+      .order('created_at',{ascending:false});
+    if(data&&data.length)all=[...data,...starters()];
+  }
+  g.innerHTML='';
+  all.forEach(w=>{
+    const c=document.createElement('div');c.className='card';
+    const b=document.createElement('button');b.className='btn';
+    b.textContent='Play World';b.onclick=()=>playWorld(w);
+    c.innerHTML='<div class="thumb">'+w.title.slice(0,15)+'</div>'+
+      '<div class="cbody"><strong>'+w.title+'</strong>'+
+      '<small style="color:#9fa1a3">By '+w.creator_name+'</small></div>';
+    c.querySelector('.cbody').appendChild(b);
+    g.appendChild(c);
+  });
+}
+
+function tab(t,b){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+t).classList.add('active');
+  if(b)b.classList.add('active');
+}
+
+function mount(id){
+  const w=document.getElementById(id);
+  if(ren&&ren.domElement&&w){w.appendChild(ren.domElement);fit(id);}
+}
+
+function openStudio(){
+  leaveRoom();playing=false;
+  document.getElementById('b-test').textContent='Test';
+  if(pGrp)pGrp.visible=false;
+  tab('studio',document.getElementById('t-studio'));
+  mount('studio-wrap');
+}
+
+function playWorld(w){
+  worldDev=w.creator_name;
+  parts.forEach(p=>scene.remove(p.mesh));
+  parts=[];selPart(null);
+  document.getElementById('pw-title').textContent=w.title;
+  document.getElementById('pw-dev').textContent='By '+w.creator_name;
+  w.map_data.forEach(d=>mkPart(d.name,d.type,d.color,d.pos,d.size,d.shape||'box'));
+  tab('play',document.getElementById('t-games'));
+  mount('play-wrap');
+  playing=true;pGrp.visible=true;respawn();joinRoom(w.title);
+}
+
+function leaveGame(){
+  playing=false;if(pGrp)pGrp.visible=false;
+  leaveRoom();tab('games',document.getElementById('t-games'));
+}
+
+function prevAv(){
+  const s=document.getElementById('c-skin').value;
+  const t=document.getElementById('c-torso').value;
+  const l=document.getElementById('c-legs').value;
+  ['p-head','p-la','p-ra'].forEach(i=>document.getElementById(i).style.background=s);
+  document.getElementById('p-to').style.background=t;
+  ['p-ll','p-rl'].forEach(i=>document.getElementById(i).style.background=l);
+}
+
+let scene,cam,ren,pGrp,parts=[],selP=null,playing=false;
+const keys={};
+let vy=0,gnd=false,yaw=0,drag=false,dn={x:0,y:0},pv={x:0,y:0},ray,ndc;
+
+function mkGeo(sh){
+  if(sh==='sphere')return new THREE.SphereGeometry(.5,18,14);
+  if(sh==='cylinder')return new THREE.CylinderGeometry(.5,.5,1,18);
+  if(sh==='wedge'){
+    const g=new THREE.BoxGeometry(1,1,1),p=g.attributes.position;
+    for(let i=0;i<p.count;i++)if(p.getY(i)>0&&p.getZ(i)<0)p.setY(i,-.5);
+    g.computeVertexNormals();return g;
+  }
+  return new THREE.BoxGeometry(1,1,1);
+}
+
+function init3D(){
+  const w=document.getElementById('studio-wrap');
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x87ceeb);
+  cam=new THREE.PerspectiveCamera(60,800/500,.1,500);
+  cam.position.set(14,14,18);cam.lookAt(0,1,0);
+  ren=new THREE.WebGLRenderer({antialias:true});
+  ren.setSize(800,500);w.appendChild(ren.domElement);
+  ray=new THREE.Raycaster();ndc=new THREE.Vector2();
+  scene.add(new THREE.AmbientLight(0xffffff,.75));
+  const d=new THREE.DirectionalLight(0xffffff,.8);
+  d.position.set(15,25,10);scene.add(d);
+  scene.add(new THREE.GridHelper(60,60,0x444444,0x666666));
+  mkPart('Baseplate','part','#4b974b',[0,-.5,0],[32,1,32],'box');
+  mkPart('SpawnPad','spawn','#a3a2a5',[0,.25,0],[4,.5,4],'box');
+  mkPart('LavaStep','kill','#d9383a',[0,.5,-6],[6,1,2],'box');
+  mkPart('GoalPlat','part','#f5cd30',[0,2,-12],[5,1,5],'box');
+  mkAvatar();pGrp.visible=false;
+
+  ren.domElement.addEventListener('mousedown',e=>{
+    drag=true;dn={x:e.clientX,y:e.clientY};pv={x:e.clientX,y:e.clientY};
+  });
+  window.addEventListener('mouseup',e=>{
+    const m=Math.hypot(e.clientX-dn.x,e.clientY-dn.y);drag=false;
+    if(m<5&&!playing&&document.getElementById('view-studio').classList.contains('active')){
+      clickStudio(e);
+    }
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!drag)return;
+    yaw-=(e.clientX-pv.x)*.008;pv={x:e.clientX,y:e.clientY};
+    if(!playing){
+      cam.position.x=Math.sin(yaw)*22;
+      cam.position.z=Math.cos(yaw)*22;cam.lookAt(0,1,0);
+    }
+  });
+  window.addEventListener('keydown',e=>keys[e.code]=true);
+  window.addEventListener('keyup',e=>keys[e.code]=false);
+  window.addEventListener('resize',()=>{
+    const a=document.getElementById('view-play').classList.contains('active')
+      ?'play-wrap':'studio-wrap';
+    fit(a);
+  });
+  loop();
+}
+
+function clickStudio(e){
+  const r=ren.domElement.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  ndc.x=((e.clientX-r.left)/r.width)*2-1;
+  ndc.y=-((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(ndc,cam);
+  const hits=ray.intersectObjects(parts.map(p=>p.mesh));
+  if(hits.length>0){
+    const h=hits[0];
+    if(stampOn&&selItem){
+      const it=selItem;
+      const pos=[Math.round(h.point.x*2)/2,
+        Math.round((h.point.y+it[5][1]/2)*2)/2,
+        Math.round(h.point.z*2)/2];
+      selPart(mkPart(it[0]+'_'+(parts.length+1),it[3],it[4],pos,[...it[5]],it[2]));
+    }else{
+      const f=parts.find(p=>p.mesh===h.object);
+      if(f)selPart(f);
+    }
+  }
+}
+
+function fit(id){
+  const w=document.getElementById(id);
+  if(!ren||!w||!w.clientWidth)return;
+  cam.aspect=w.clientWidth/w.clientHeight;
+  cam.updateProjectionMatrix();
+  ren.setSize(w.clientWidth,w.clientHeight);
+}
+
+function mkPart(nm,tp,col,pos,sz,sh='box'){
+  const m=new THREE.Mesh(mkGeo(sh),new THREE.MeshLambertMaterial({color:col}));
+  m.position.set(pos[0],pos[1],pos[2]);
+  m.scale.set(sz[0],sz[1],sz[2]);
+  scene.add(m);
+  const it={id:Math.random().toString(36).slice(2),name:nm,type:tp,
+    shape:sh,color:col,size:[...sz],mesh:m};
+  parts.push(it);drawExp();return it;
+}
+
+function dupSel(){
+  if(!selP)return;
+  selPart(mkPart(selP.name+'_Copy',selP.type,selP.color,
+    [selP.mesh.position.x+2,selP.mesh.position.y,selP.mesh.position.z],
+    [...selP.size],selP.shape));
+}
+
+function nudge(dx,dy,dz){
+  if(!selP)return;
+  selP.mesh.position.x+=dx;
+  selP.mesh.position.y+=dy;
+  selP.mesh.position.z+=dz;
+  selPart(selP);
+}
+
+function drawExp(){
+  const l=document.getElementById('exp-list');
+  document.getElementById('p-cnt').textContent=parts.length;
+  l.innerHTML='';
+  parts.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='pitem'+(selP===p?' sel':'');
+    d.innerHTML='<span>'+p.name+'</span><small>'+p.shape+'</small>';
+    d.onclick=()=>selPart(p);l.appendChild(d);
+  });
+}
+
+function selPart(p){
+  selP=p;drawExp();
+  const i=document.getElementById('insp');
+  if(!p){i.style.display='none';return;}
+  i.style.display='flex';
+  document.getElementById('pr-name').value=p.name;
+  document.getElementById('pr-shape').value=p.shape||'box';
+  document.getElementById('pr-type').value=p.type;
+  document.getElementById('pr-col').value=p.color;
+  document.getElementById('pr-px').value=p.mesh.position.x;
+  document.getElementById('pr-py').value=p.mesh.position.y;
+  document.getElementById('pr-pz').value=p.mesh.position.z;
+  document.getElementById('pr-sx').value=p.size[0];
+  document.getElementById('pr-sy').value=p.size[1];
+  document.getElementById('pr-sz').value=p.size[2];
+}
+
+function applyPr(){
+  if(!selP)return;
+  const ns=document.getElementById('pr-shape').value;
+  if(ns!==selP.shape){
+    selP.shape=ns;selP.mesh.geometry.dispose();
+    selP.mesh.geometry=mkGeo(ns);
+  }
+  selP.name=document.getElementById('pr-name').value;
+  selP.type=document.getElementById('pr-type').value;
+  selP.color=document.getElementById('pr-col').value;
+  selP.mesh.material.color.set(selP.color);
+  selP.mesh.position.set(
+    parseFloat(document.getElementById('pr-px').value)||0,
+    parseFloat(document.getElementById('pr-py').value)||0,
+    parseFloat(document.getElementById('pr-pz').value)||0);
+  selP.size=[
+    Math.max(.5,parseFloat(document.getElementById('pr-sx').value)||1),
+    Math.max(.5,parseFloat(document.getElementById('pr-sy').value)||1),
+    Math.max(.5,parseFloat(document.getElementById('pr-sz').value)||1)];
+  selP.mesh.scale.set(...selP.size);drawExp();
+}
+
+function delSel(){
+  if(!selP)return;
+  scene.remove(selP.mesh);
+  parts=parts.filter(p=>p!==selP);selPart(null);
+}
+
+function mkAvatar(){
+  if(!scene)return;
+  if(pGrp)scene.remove(pGrp);
+  pGrp=mkChar(prof.skin,prof.torso,prof.legs,prof.username);
+  pGrp.visible=playing;scene.add(pGrp);
+}
+
+function respawn(){
+  const s=parts.find(p=>p.type==='spawn');
+  pGrp.position.set(s?s.mesh.position.x:0,
+    s?s.mesh.position.y+s.size[1]/2+.1:2,s?s.mesh.position.z:0);
+  vy=0;
+}
+
+function toggleTest(){
+  playing=!playing;
+  const b=document.getElementById('b-test');
+  b.textContent=playing?'Stop':'Test';
+  b.style.background=playing?'#d9383a':'#1f6feb';
+  pGrp.visible=playing;if(playing)respawn();
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  if(playing&&pGrp){
+    let sp=.14,mx=0,mz=0;
+    if(keys['KeyW']||keys['ArrowUp']){mx-=Math.sin(yaw);mz-=Math.cos(yaw);}
+    if(keys['KeyS']||keys['ArrowDown']){mx+=Math.sin(yaw);mz+=Math.cos(yaw);}
+    if(keys['KeyA']||keys['ArrowLeft']){mx-=Math.cos(yaw);mz+=Math.sin(yaw);}
+    if(keys['KeyD']||keys['ArrowRight']){mx+=Math.cos(yaw);mz-=Math.sin(yaw);}
+    if(keys['Space']&&gnd){vy=.24;gnd=false;}
+    vy-=.012;pGrp.position.y+=vy;gnd=false;
+    for(const p of parts){
+      const hx=p.size[0]/2+.4,hy=p.size[1]/2,hz=p.size[2]/2+.4;
+      const dx=Math.abs(pGrp.position.x-p.mesh.position.x);
+      const dz=Math.abs(pGrp.position.z-p.mesh.position.z);
+      const ty=p.mesh.position.y+hy,by=p.mesh.position.y-hy;
+      if(dx<hx&&dz<hz&&pGrp.position.y<=ty&&pGrp.position.y+2.8>=by){
+        if(p.type==='kill'){respawn();break;}
+        if(p.type==='speed')sp=.32;
+        if(p.type==='bounce'){vy=.45;gnd=false;continue;}
+        if(p.type==='tele'){
+          const o=parts.find(t=>t.type==='tele'&&t!==p);
+          if(o){pGrp.position.set(o.mesh.position.x,
+            o.mesh.position.y+o.size[1]/2+.2,o.mesh.position.z+2.5);break;}
+        }
+        if(vy<=0&&pGrp.position.y>=ty-.5){
+          pGrp.position.y=ty;vy=0;gnd=true;
         }
       }
-      renderStarterGames();
     }
-
-    function setBlockCat(cat, btn) {
-      activeBlockCat = cat;
-      document.querySelectorAll('#cat-tabs button').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderBlocksMenu();
-    }
-
-    function toggleStampBrush() {
-      stampBrushActive = !stampBrushActive;
-      const btn = document.getElementById('brush-toggle');
-      btn.textContent = stampBrushActive ? 'Stamp: ON' : 'Stamp: OFF';
-      btn.style.background = stampBrushActive ? '#00b06f' : '#393b3d';
-      document.getElementById('studio-tip').textContent = stampBrushActive
-        ? 'STAMP MODE ON: Click anywhere on the ground or blocks to place "' + selectedCatalogItem.name + '"!'
-        : 'Click any block on the left to add unlimited parts • Turn on Stamp Mode to click-place anywhere!';
-      renderBlocksMenu();
-    }
-
-    function renderBlocksMenu() {
-      const grid = document.getElementById('blocks-grid');
-      const query = (document.getElementById('block-search').value || '').toLowerCase();
-      grid.innerHTML = '';
-
-      BLOCK_CATALOG.filter(b => {
-        const matchCat = activeBlockCat === 'All' || b.cat === activeBlockCat;
-        const matchText = b.name.toLowerCase().includes(query) || b.shape.includes(query);
-        return matchCat && matchText;
-      }).forEach(item => {
-        const tile = document.createElement('div');
-        tile.className = 'block-tile' + (stampBrushActive && selectedCatalogItem === item ? ' brush-active' : '');
-        const radius = item.shape === 'sphere' ? '50%' : item.shape === 'cylinder' ? '10px' : '3px';
-        tile.innerHTML = `
-          <div class="block-swatch" style="background:${item.color};border-radius:${radius};"></div>
-          <strong>${item.name}</strong>
-          <span style="color:#9fa1a3;font-size:10px;">${item.shape}</span>
-        `;
-        tile.onclick = () => {
-          selectedCatalogItem = item;
-          renderBlocksMenu();
-          const offset = (worldParts.length % 6) * 1.5;
-          const newPart = createPartData(
-            item.name + '_' + (worldParts.length + 1),
-            item.type,
-            item.color,
-            [offset, item.size[1] / 2 + 0.5, 0],
-            [...item.size],
-            item.shape
-          );
-          selectPart(newPart);
-        };
-        grid.appendChild(tile);
-      });
-    }
-
-    function cleanUsername(raw, emailFallback) {
-      let clean = (raw || '').trim().replace(/[^a-zA-Z0-9_]/g, '');
-      if (!clean && emailFallback) {
-        clean = emailFallback.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '');
-      }
-      return clean.slice(0, 20) || 'Player_' + Math.floor(1000 + Math.random() * 9000);
-    }
-
-    function applyProfileToUI() {
-      document.getElementById('nav-username').textContent = currentProfile.username;
-      document.getElementById('nav-bux').textContent = (currentProfile.bux || 100) + ' B$';
-      document.getElementById('col-skin').value = currentProfile.skin;
-      document.getElementById('col-torso').value = currentProfile.torso;
-      document.getElementById('col-legs').value = currentProfile.legs;
-      localStorage.setItem('bf_profile', JSON.stringify(currentProfile));
-      updateAvatarPreview();
-      rebuildPlayerAvatar();
-    }
-
-    function enterGuestMode() {
-      const typed = document.getElementById('auth-username').value.trim();
-      if (typed) currentProfile.username = cleanUsername(typed);
-      document.getElementById('auth-overlay').style.display = 'none';
-      applyProfileToUI();
-      loadPublicGames();
-    }
-
-    async function handleAuth(mode) {
-      statusBox.style.color = '#ff6b6b';
-      if (!sb) {
-        statusBox.textContent = 'Supabase keys not set yet—click "Play as Guest" above!';
-        return;
-      }
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const rawUser = document.getElementById('auth-username').value.trim();
-
-      if (mode === 'signup' && rawUser.length < 3) {
-        statusBox.textContent = 'Type a Roblox-style username (at least 3 characters) in the top box.';
-        return;
-      }
-      if (!email || !email.includes('@')) {
-        statusBox.textContent = 'Enter a valid email address.';
-        return;
-      }
-      if (password.length < 6) {
-        statusBox.textContent = 'Password must be at least 6 characters.';
-        return;
-      }
-
-      const chosenName = cleanUsername(rawUser, email);
-      statusBox.style.color = '#f5cd30';
-      statusBox.textContent = mode === 'signup' ? 'Signing up as ' + chosenName + '...' : 'Logging in...';
-
-      try {
-        if (mode === 'signup') {
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password,
-            options: { data: { username: chosenName } }
-          });
-          if (error) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = error.message; return; }
-          if (!data.session) {
-            statusBox.style.color = '#ff6b6b';
-            statusBox.textContent = 'Turn OFF "Confirm email" in Supabase -> Authentication -> Providers -> Email, then click Log In.';
-            return;
-          }
-          currentProfile.username = chosenName;
-          await sb.from('profiles').upsert({
-            id: data.user.id,
-            username: chosenName,
-            skin: currentProfile.skin,
-            torso: currentProfile.torso,
-            legs: currentProfile.legs,
-            bux: 100
-          });
-          initSession(data.user, chosenName);
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = error.message; return; }
-          const metaName = data.user.user_metadata && data.user.user_metadata.username;
-          initSession(data.user, metaName || cleanUsername(rawUser, email));
-        }
-      } catch (err) {
-        statusBox.style.color = '#ff6b6b';
-        statusBox.textContent = 'Network error: ' + (err.message || err);
-      }
-    }
-
-    async function initSession(user, fallbackName) {
-      currentUser = user;
-      document.getElementById('auth-overlay').style.display = 'none';
-
-      const { data } = await sb.from('profiles').select('*').eq('id', user.id).single();
-      if (data && data.username && data.username !== 'Builder') {
-        currentProfile = data;
-      } else {
-        currentProfile.username = fallbackName || cleanUsername('', user.email);
-        await sb.from('profiles').upsert({
-          id: user.id,
-          username: currentProfile.username,
-          skin: currentProfile.skin,
-          torso: currentProfile.torso,
-          legs: currentProfile.legs,
-          bux: currentProfile.bux || 100
-        });
-      }
-      applyProfileToUI();
-      loadPublicGames();
-    }
-
-    async function handleLogout() {
-      leaveMultiplayerWorld();
-      if (sb && currentUser) await sb.auth.signOut();
-      currentUser = null;
-      document.getElementById('auth-overlay').style.display = 'flex';
-    }
-
-    function makeNametagSprite(text) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 64;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      if (ctx.roundRect) {
-        ctx.roundRect(18, 12, 220, 40, 10);
-      } else {
-        ctx.fillRect(18, 12, 220, 40);
-      }
-      ctx.fill();
-      ctx.font = 'bold 24px Segoe UI, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.fillText(text, 128, 40);
-      const tex = new THREE.CanvasTexture(canvas);
-      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-      const sprite = new THREE.Sprite(mat);
-      sprite.scale.set(3.2, 0.8, 1);
-      sprite.position.set(0, 3.6, 0);
-      return sprite;
-    }
-
-    function buildBlockyCharacter(skin, torso, legs, labelText) {
-      const grp = new THREE.Group();
-      const skinMat = new THREE.MeshLambertMaterial({ color: skin || '#f5cd30' });
-      const torsoMat = new THREE.MeshLambertMaterial({ color: torso || '#0d69ac' });
-      const legMat = new THREE.MeshLambertMaterial({ color: legs || '#4b974b' });
-      const addBox = (w, h, d, mat, x, y, z) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        m.position.set(x, y, z);
-        grp.add(m);
-      };
-      addBox(0.8, 0.8, 0.8, skinMat, 0, 2.6, 0);
-      addBox(1.2, 1.2, 0.6, torsoMat, 0, 1.6, 0);
-      addBox(0.5, 1.2, 0.5, skinMat, -0.9, 1.6, 0);
-      addBox(0.5, 1.2, 0.5, skinMat, 0.9, 1.6, 0);
-      addBox(0.55, 1.0, 0.55, legMat, -0.32, 0.5, 0);
-      addBox(0.55, 1.0, 0.55, legMat, 0.32, 0.5, 0);
-      if (labelText) grp.add(makeNametagSprite(labelText));
-      return grp;
-    }
-
-    function renderPlayerList(players) {
-      const rows = document.getElementById('pl-rows');
-      const count = document.getElementById('pl-count');
-      count.textContent = 'Players (' + players.length + ')';
-      rows.innerHTML = '';
-      players.forEach(p => {
-        const isCreator = p.username === currentWorldCreator;
-        const row = document.createElement('div');
-        row.className = 'rbx-pl-row';
-        row.innerHTML = `
-          <span class="rbx-pl-name">
-            ${p.username}
-            ${isCreator ? '<span class="rbx-pl-badge">DEV</span>' : ''}
-          </span>
-          <span class="rbx-pl-bux">${p.bux || 100}</span>
-        `;
-        rows.appendChild(row);
-      });
-    }
-
-    function joinMultiplayerWorld(worldRoomName) {
-      leaveMultiplayerWorld();
-      const selfPlayer = [{ username: currentProfile.username, bux: currentProfile.bux || 100 }];
-      renderPlayerList(selfPlayer);
-
-      if (!sb) return;
-      const roomKey = 'bf_room_' + worldRoomName.replace(/[^a-zA-Z0-9]/g, '_');
-      worldChannel = sb.channel(roomKey, {
-        config: {
-          broadcast: { self: false },
-          presence: { key: peerId }
-        }
-      });
-
-      worldChannel
-        .on('presence', { event: 'sync' }, () => {
-          const state = worldChannel.presenceState();
-          const activeList = [];
-          const activeIds = new Set();
-          Object.keys(state).forEach(id => {
-            if (state[id] && state[id][0]) {
-              activeList.push(state[id][0]);
-              activeIds.add(id);
-            }
-          });
-          Object.keys(remotePlayers).forEach(id => {
-            if (!activeIds.has(id)) {
-              scene.remove(remotePlayers[id].group);
-              delete remotePlayers[id];
-            }
-          });
-          renderPlayerList(activeList.length ? activeList : selfPlayer);
-        })
-        .on('broadcast', { event: 'move' }, ({ payload }) => {
-          if (!payload || payload.peerId === peerId || !scene) return;
-          let rp = remotePlayers[payload.peerId];
-          if (!rp) {
-            const grp = buildBlockyCharacter(payload.skin, payload.torso, payload.legs, payload.username);
-            scene.add(grp);
-            rp = remotePlayers[payload.peerId] = { group: grp, username: payload.username };
-          }
-          rp.group.position.set(payload.x, payload.y, payload.z);
-          rp.group.rotation.y = payload.ry || 0;
-        })
-        .subscribe(async status => {
-          if (status === 'SUBSCRIBED') {
-            await worldChannel.track({
-              username: currentProfile.username,
-              bux: currentProfile.bux || 100,
-              skin: currentProfile.skin,
-              torso: currentProfile.torso,
-              legs: currentProfile.legs
-            });
-          }
-        });
-    }
-
-    function leaveMultiplayerWorld() {
-      Object.keys(remotePlayers).forEach(id => {
-        if (scene) scene.remove(remotePlayers[id].group);
-        delete remotePlayers[id];
-      });
-      if (worldChannel && sb) {
-        sb.removeChannel(worldChannel);
-        worldChannel = null;
-      }
-    }
-
-    let lastNetSend = 0;
-    function broadcastMyPosition() {
-      if (!worldChannel || !isPlaying || !playerGroup) return;
-      const now = performance.now();
-      if (now - lastNetSend < 75) return;
-      lastNetSend = now;
-      worldChannel.send({
-        type: 'broadcast',
-        event: 'move',
-        payload: {
-          peerId,
-          username: currentProfile.username,
-          skin: currentProfile.skin,
-          torso: currentProfile.torso,
-          legs: currentProfile.legs,
-          x: playerGroup.position.x,
-          y: playerGroup.position.y,
-          z: playerGroup.position.z,
-          ry: playerGroup.rotation.y
-        }
-      });
-    }
-
-    async function saveAvatarOnline() {
-      currentProfile.skin = document.getElementById('col-skin').value;
-      currentProfile.torso = document.getElementById('col-torso').value;
-      currentProfile.legs = document.getElementById('col-legs').value;
-      applyProfileToUI();
-
-      if (currentUser && sb) {
-        const { error } = await sb.from('profiles').update({
-          skin: currentProfile.skin, torso: currentProfile.torso, legs: currentProfile.legs
-        }).eq('id', currentUser.id);
-        document.getElementById('avatar-msg').textContent = error ? error.message : 'Saved to cloud!';
-      } else {
-        document.getElementById('avatar-msg').textContent = 'Avatar saved!';
-      }
-    }
-
-    async function publishWorldOnline() {
-      const title = document.getElementById('world-title').value.trim() || 'Untitled Place';
-      const serialized = worldParts.map(p => ({
-        name: p.name, type: p.type, shape: p.shape || 'box', color: p.color,
-        pos: [p.mesh.position.x, p.mesh.position.y, p.mesh.position.z],
-        size: [p.size[0], p.size[1], p.size[2]]
-      }));
-
-      const savedLocal = JSON.parse(localStorage.getItem('bf_worlds') || '[]').filter(w => w.title !== title);
-      savedLocal.unshift({ title, creator_name: currentProfile.username, map_data: serialized });
-      localStorage.setItem('bf_worlds', JSON.stringify(savedLocal));
-
-      if (currentUser && sb) {
-        const { error } = await sb.from('worlds').upsert({
-          owner_id: currentUser.id, creator_name: currentProfile.username, title, map_data: serialized
-        }, { onConflict: 'owner_id,title' });
-        alert(error ? 'Cloud error: ' + error.message : 'World published online by ' + currentProfile.username + '!');
-      } else {
-        alert('World saved to your Games list!');
-      }
-      loadPublicGames();
-    }
-
-    function renderStarterGames() {
-      return [
-        {
-          title: 'Classic Lava Obby',
-          creator_name: 'BloxForge',
-          map_data: [
-            { name: 'Baseplate', type: 'part', shape: 'box', color: '#4b974b', pos: [0, -0.5, 0], size: [30, 1, 30] },
-            { name: 'SpawnPad', type: 'spawn', shape: 'box', color: '#a3a2a5', pos: [0, 0.25, 0], size: [4, 0.5, 4] },
-            { name: 'LavaStep1', type: 'kill', shape: 'box', color: '#d9383a', pos: [0, 0.5, -6], size: [8, 1, 2] },
-            { name: 'SpeedBoost', type: 'speed', shape: 'box', color: '#00d2d3', pos: [0, 1.2, -10], size: [4, 0.6, 5] },
-            { name: 'LongBridge', type: 'part', shape: 'box', color: '#8e5b32', pos: [0, 1.5, -19], size: [3, 0.8, 12] },
-            { name: 'GoalGold', type: 'part', shape: 'box', color: '#f5cd30', pos: [0, 2.5, -28], size: [6, 1, 6] }
-          ]
-        },
-        {
-          title: 'Sphere & Bounce Park',
-          creator_name: 'BloxForge',
-          map_data: [
-            { name: 'Baseplate', type: 'part', shape: 'box', color: '#3b82f6', pos: [0, -0.5, 0], size: [34, 1, 34] },
-            { name: 'SpawnPad', type: 'spawn', shape: 'box', color: '#a3a2a5', pos: [0, 0.25, 8], size: [4, 0.5, 4] },
-            { name: 'BouncePad', type: 'bounce', shape: 'cylinder', color: '#ff9ff3', pos: [0, 0.3, 0], size: [4, 0.6, 4] },
-            { name: 'MegaOrb', type: 'part', shape: 'sphere', color: '#f5cd30', pos: [0, 5, -7], size: [6, 6, 6] },
-            { name: 'SkyPlatform', type: 'part', shape: 'box', color: '#10b981', pos: [0, 7, -15], size: [8, 1, 8] }
-          ]
-        }
-      ];
-    }
-
-    async function loadPublicGames() {
-      const grid = document.getElementById('games-grid');
-      let allWorlds = [
-        ...JSON.parse(localStorage.getItem('bf_worlds') || '[]'),
-        ...renderStarterGames()
-      ];
-
-      if (sb) {
-        const { data } = await sb.from('worlds').select('*').order('created_at', { ascending: false });
-        if (data && data.length > 0) allWorlds = [...data, ...renderStarterGames()];
-      }
-
-      grid.innerHTML = '';
-      allWorlds.forEach(w => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        const btn = document.createElement('button');
-        btn.className = 'btn';
-        btn.textContent = '▶ Play World';
-        btn.onclick = () => launchPlayOnlyWorld(w);
-        card.innerHTML = `
-          <div class="card-thumb">${w.title.slice(0, 16)}</div>
-          <div class="card-body">
-            <strong>${w.title}</strong>
-            <div style="font-size:12px;color:#9fa1a3;">By ${w.creator_name} • ${w.map_data.length} parts</div>
-          </div>`;
-        card.querySelector('.card-body').appendChild(btn);
-        grid.appendChild(card);
-      });
-    }
-
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById('view-' + tab).classList.add('active');
-      if (btn) btn.classList.add('active');
-    }
-
-    function attachCanvasTo(containerId) {
-      const wrap = document.getElementById(containerId);
-      if (renderer && renderer.domElement && wrap) {
-        wrap.appendChild(renderer.domElement);
-        resizeRenderer(containerId);
-      }
-    }
-
-    function openStudioEditor() {
-      leaveMultiplayerWorld();
-      isPlaying = false;
-      document.getElementById('play-btn').textContent = '▶ Test in Studio';
-      document.getElementById('play-btn').style.background = '#1f6feb';
-      if (playerGroup) playerGroup.visible = false;
-      switchTab('studio', document.getElementById('tab-studio'));
-      attachCanvasTo('studio-canvas-wrap');
-    }
-
-    function launchPlayOnlyWorld(world) {
-      currentWorldCreator = world.creator_name;
-      worldParts.forEach(p => scene.remove(p.mesh));
-      worldParts = [];
-      selectPart(null);
-
-      document.getElementById('playing-world-title').textContent = world.title;
-      document.getElementById('playing-world-creator').textContent = 'By ' + world.creator_name;
-
-      world.map_data.forEach(d => createPartData(d.name, d.type, d.color, d.pos, d.size, d.shape || 'box'));
-
-      switchTab('play', document.getElementById('tab-games'));
-      attachCanvasTo('play-canvas-wrap');
-
-      isPlaying = true;
-      playerGroup.visible = true;
-      respawnPlayer();
-      joinMultiplayerWorld(world.title);
-    }
-
-    function leaveGame() {
-      isPlaying = false;
-      if (playerGroup) playerGroup.visible = false;
-      leaveMultiplayerWorld();
-      switchTab('games', document.getElementById('tab-games'));
-    }
-
-    function updateAvatarPreview() {
-      const skin = document.getElementById('col-skin').value;
-      const torso = document.getElementById('col-torso').value;
-      const legs = document.getElementById('col-legs').value;
-      ['prev-head', 'prev-larm', 'prev-rarm'].forEach(id => document.getElementById(id).style.background = skin);
-      document.getElementById('prev-torso').style.background = torso;
-      ['prev-lleg', 'prev-rleg'].forEach(id => document.getElementById(id).style.background = legs);
-    }
-
-    let scene, camera, renderer, playerGroup;
-    let worldParts = [], selectedPart = null, isPlaying = false;
-    const keys = {};
-    let velY = 0, onGround = false, camYaw = 0, isDragging = false, downMouse = { x: 0, y: 0 }, prevMouse = { x: 0, y: 0 };
-    let raycaster, mouseNDC;
-
-    function buildGeometryForShape(shape) {
-      if (shape === 'sphere') return new THREE.SphereGeometry(0.5, 20, 16);
-      if (shape === 'cylinder') return new THREE.CylinderGeometry(0.5, 0.5, 1, 20);
-      if (shape === 'wedge') {
-        const geo = new THREE.BoxGeometry(1, 1, 1);
-        const pos = geo.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          if (pos.getY(i) > 0 && pos.getZ(i) < 0) pos.setY(i, -0.5);
-        }
-        geo.computeVertexNormals();
-        return geo;
-      }
-      return new THREE.BoxGeometry(1, 1, 1);
-    }
-
-    function init3D() {
-      const wrap = document.getElementById('studio-canvas-wrap');
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x87ceeb);
-      camera = new THREE.PerspectiveCamera(60, 800 / 500, 0.1, 500);
-      camera.position.set(14, 14, 18);
-      camera.lookAt(0, 1, 0);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(800, 500);
-      wrap.appendChild(renderer.domElement);
-
-      raycaster = new THREE.Raycaster();
-      mouseNDC = new THREE.Vector2();
-
-      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
-      dir.position.set(15, 25, 10);
-      scene.add(dir);
-      scene.add(new THREE.GridHelper(60, 60, 0x444444, 0x666666));
-
-      createPartData('Baseplate', 'part', '#4b974b', [0, -0.5, 0], [32, 1, 32], 'box');
-      createPartData('SpawnPad', 'spawn', '#a3a2a5', [0, 0.25, 0], [4, 0.5, 4], 'box');
-      createPartData('LavaStep', 'kill', '#d9383a', [0, 0.5, -6], [6, 1, 2], 'box');
-      createPartData('GoalPlatform', 'part', '#f5cd30', [0, 2, -12], [5, 1, 5], 'box');
-
-      rebuildPlayerAvatar();
-      playerGroup.visible = false;
-
-      renderer.domElement.addEventListener('mousedown', e => {
-        isDragging = true;
-        downMouse = { x: e.clientX, y: e.clientY };
-        prevMouse = { x: e.clientX, y: e.clientY };
-      });
-      window.addEventListener('mouseup', e => {
-        const moved = Math.hypot(e.clientX - downMouse.x, e.clientY - downMouse.y);
-        isDragging = false;
-        if (moved < 5 && !isPlaying && document.getElementById('view-studio').classList.contains('active')) {
-          handleStudioClick(e);
-        }
-      });
-      window.addEventListener('mousemove', e => {
-        if (!isDragging) return;
-        camYaw -= (e.clientX - prevMouse.x) * 0.008;
-        prevMouse = { x: e.clientX, y: e.clientY };
-        if (!isPlaying) {
-          camera.position.x = Math.sin(camYaw) * 22;
-          camera.position.z = Math.cos(camYaw) * 22;
-          camera.lookAt(0, 1, 0);
-        }
-      });
-      window.addEventListener('keydown', e => keys[e.code] = true);
-      window.addEventListener('keyup', e => keys[e.code] = false);
-      window.addEventListener('resize', () => {
-        const activeWrap = document.getElementById('view-play').classList.contains('active') ? 'play-canvas-wrap' : 'studio-canvas-wrap';
-        resizeRenderer(activeWrap);
-      });
-      animate();
-    }
-
-    function handleStudioClick(e) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
-      mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseNDC.y = -((e.clientY -
-rect.top) / rect.height) * 2 + 1;
-raycaster.setFromCamera(mouseNDC, camera);
-const meshes = worldParts.map(p => p.mesh);
-const hits = raycaster.intersectObjects(meshes);
-if (hits.length > 0) {
-const hit = hits [0];
-if (stampBrushActive && selectedCatalogItem) {
-const item = selectedCatalogItem;
-const pos = [
-Math.round(hit.point.x * 2) / 2,
-Math.round((hit.point.y + item.size [1] / 2) * 2) / 2,
-Math.round(hit.point.z * 2) / 2
-];
-const placed = createPartData(item.name + '_' + (worldParts.length + 1), item.type, item.color, pos, [...item.size], item.shape);
-selectPart(placed);
-} else {
-const found = worldParts.find(p => p.mesh === hit.object);
-if (found) selectPart(found);
+    pGrp.position.x+=mx*sp;pGrp.position.z+=mz*sp;
+    if(mx||mz)pGrp.rotation.y=Math.atan2(mx,mz);
+    if(pGrp.position.y<-25)respawn();
+    cam.position.set(pGrp.position.x+Math.sin(yaw)*9,
+      pGrp.position.y+5,pGrp.position.z+Math.cos(yaw)*9);
+    cam.lookAt(pGrp.position.x,pGrp.position.y+2,pGrp.position.z);
+    sendPos();
+  }
+  if(ren&&scene&&cam)ren.render(scene,cam);
 }
-}
-}
-function resizeRenderer(wrapId) {
-const wrap = document.getElementById(wrapId);
-if (!renderer || !wrap || !wrap.clientWidth) return;
-camera.aspect = wrap.clientWidth / wrap.clientHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-}
-function createPartData(name, type, color, pos, size, shape = 'box') {
-const mesh = new THREE.Mesh(buildGeometryForShape(shape), new THREE.MeshLambertMaterial({ color }));
-mesh.position.set(pos [0], pos [1], pos [2]);
-mesh.scale.set(size [0], size [1], size [2]);
-scene.add(mesh);
-const item = { id: Math.random().toString(36).slice(2), name, type, shape, color, size: [...size], mesh };
-worldParts.push(item);
-refreshExplorer();
-return item;
-}
-function duplicateSelected() {
-if (!selectedPart) return;
-const p = selectedPart;
-const copy = createPartData(
-p.name + '_Copy',
-p.type,
-p.color,
-[p.mesh.position.x + 2, p.mesh.position.y, p.mesh.position.z],
-[...p.size],
-p.shape
-);
-selectPart(copy);
-}
-function nudgeSelected(dx, dy, dz) {
-if (!selectedPart) return;
-selectedPart.mesh.position.x += dx;
-selectedPart.mesh.position.y += dy;
-selectedPart.mesh.position.z += dz;
-selectPart(selectedPart);
-}
-function refreshExplorer() {
-const list = document.getElementById('explorer-list');
-document.getElementById('part-counter').textContent = worldParts.length;
-list.innerHTML = '';
-worldParts.forEach(p => {
-const div = document.createElement('div');
-div.className = 'part-item' + (selectedPart === p ? ' selected' : '');
-div.innerHTML = <span>${p.name}</span><small>${p.shape}</small>;
-div.onclick = () => selectPart(p);
-list.appendChild(div);
-});
-}
-function selectPart(p) {
-selectedPart = p;
-refreshExplorer();
-const insp = document.getElementById('inspector');
-if (!p) { insp.style.display = 'none'; return; }
-insp.style.display = 'flex';
-document.getElementById('prop-name').value = p.name;
-document.getElementById('prop-shape').value = p.shape || 'box';
-document.getElementById('prop-type').value = p.type;
-document.getElementById('prop-color').value = p.color;
-document.getElementById('prop-px').value = p.mesh.position.x;
-document.getElementById('prop-py').value = p.mesh.position.y;
-document.getElementById('prop-pz').value = p.mesh.position.z;
-document.getElementById('prop-sx').value = p.size [0];
-document.getElementById('prop-sy').value = p.size [1];
-document.getElementById('prop-sz').value = p.size [2];
-}
-function applyProps() {
-if (!selectedPart) return;
-const newShape = document.getElementById('prop-shape').value;
-if (newShape !== selectedPart.shape) {
-selectedPart.shape = newShape;
-selectedPart.mesh.geometry.dispose();
-selectedPart.mesh.geometry = buildGeometryForShape(newShape);
-}
-selectedPart.name = document.getElementById('prop-name').value;
-selectedPart.type = document.getElementById('prop-type').value;
-selectedPart.color = document.getElementById('prop-color').value;
-selectedPart.mesh.material.color.set(selectedPart.color);
-selectedPart.mesh.position.set(
-parseFloat(document.getElementById('prop-px').value) || 0,
-parseFloat(document.getElementById('prop-py').value) || 0,
-parseFloat(document.getElementById('prop-pz').value) || 0
-);
-selectedPart.size = [
-Math.max(0.5, parseFloat(document.getElementById('prop-sx').value) || 1),
-Math.max(0.5, parseFloat(document.getElementById('prop-sy').value) || 1),
-Math.max(0.5, parseFloat(document.getElementById('prop-sz').value) || 1)
-];
-selectedPart.mesh.scale.set(...selectedPart.size);
-refreshExplorer();
-}
-function deleteSelected() {
-if (!selectedPart) return;
-scene.remove(selectedPart.mesh);
-worldParts = worldParts.filter(p => p !== selectedPart);
-selectPart(null);
-}
-function rebuildPlayerAvatar() {
-if (!scene) return;
-if (playerGroup) scene.remove(playerGroup);
-playerGroup = buildBlockyCharacter(currentProfile.skin, currentProfile.torso, currentProfile.legs, currentProfile.username);
-playerGroup.visible = isPlaying;
-scene.add(playerGroup);
-}
-function respawnPlayer() {
-const sp = worldParts.find(p => p.type === 'spawn');
-playerGroup.position.set(sp ? sp.mesh.position.x : 0, sp ? sp.mesh.position.y + sp.size [1] / 2 + 0.1 : 2, sp ? sp.mesh.position.z : 0);
-velY = 0;
-}
-function toggleStudioTest() {
-isPlaying = !isPlaying;
-const btn = document.getElementById('play-btn');
-const tip = document.getElementById('studio-tip');
-if (isPlaying) {
-btn.textContent = '■ Stop Test';
-btn.style.background = '#d9383a';
-tip.textContent = 'WASD / Arrows to move • Space to jump • Drag mouse to turn camera';
-playerGroup.visible = true;
-respawnPlayer();
-} else {
-btn.textContent = '▶ Test in Studio';
-btn.style.background = '#1f6feb';
-tip.textContent = 'Click any block on the left to add unlimited parts • Turn on Stamp Mode to click-place anywhere!';
-playerGroup.visible = false;
-}
-}
-function animate() {
-requestAnimationFrame(animate);
-if (isPlaying && playerGroup) {
-let speed = 0.14;
-let moveX = 0, moveZ = 0;
-if (keys['KeyW'] || keys['ArrowUp']) { moveX -= Math.sin(camYaw); moveZ -= Math.cos(camYaw); }
-if (keys['KeyS'] || keys['ArrowDown']) { moveX += Math.sin(camYaw); moveZ += Math.cos(camYaw); }
-if (keys['KeyA'] || keys['ArrowLeft']) { moveX -= Math.cos(camYaw); moveZ += Math.sin(camYaw); }
-if (keys['KeyD'] || keys['ArrowRight']) { moveX += Math.cos(camYaw); moveZ -= Math.sin(camYaw); }
-if (keys['Space'] && onGround) { velY = 0.24; onGround = false; }
-velY -= 0.012;
-playerGroup.position.y += velY;
-onGround = false;
-for (const p of worldParts) {
-const hx = p.size [0] / 2 + 0.4, hy = p.size [1] / 2, hz = p.size [2] / 2 + 0.4;
-const dx = Math.abs(playerGroup.position.x - p.mesh.position.x);
-const dz = Math.abs(playerGroup.position.z - p.mesh.position.z);
-const topY = p.mesh.position.y + hy, botY = p.mesh.position.y - hy;
-if (dx < hx && dz < hz && playerGroup.position.y <= topY && playerGroup.position.y + 2.8 >= botY) {
-if (p.type === 'kill') { respawnPlayer(); break; }
-if (p.type === 'speed') speed = 0.32;
-if (p.type === 'bounce') { velY = 0.45; onGround = false; continue; }
-if (p.type === 'tele') {
-const otherTele = worldParts.find(t => t.type === 'tele' && t !== p);
-if (otherTele) {
-playerGroup.position.set(otherTele.mesh.position.x, otherTele.mesh.position.y + otherTele.size [1] / 2 + 0.2, otherTele.mesh.position.z + 2.5);
-break;
-}
-}
-if (velY <= 0 && playerGroup.position.y >= topY - 0.5) {
-playerGroup.position.y = topY;
-velY = 0;
-onGround = true;
-}
-}
-}
-playerGroup.position.x += moveX * speed;
-playerGroup.position.z += moveZ * speed;
-if (moveX || moveZ) playerGroup.rotation.y = Math.atan2(moveX, moveZ);
-if (playerGroup.position.y < -25) respawnPlayer();
-camera.position.set(
-playerGroup.position.x + Math.sin(camYaw) * 9,
-playerGroup.position.y + 5,
-playerGroup.position.z + Math.cos(camYaw) * 9
-);
-camera.lookAt(playerGroup.position.x, playerGroup.position.y + 2, playerGroup.position.z);
-broadcastMyPosition();}
-renderer.render(scene, camera);
-}
-bootApp();  
 
-
-```
+boot();
+</script>
+</body>
+</html>
