@@ -658,7 +658,7 @@ function drawShop(){
       'Buy for '+it.price+' B$';
     b.onclick=()=>owned?
       tab('avatar',document.getElementById('t-avatar')):buyItem(it);
-    c.innerHTML='<div class="thumb" style="font-size:34px">'+
+c.innerHTML='<div class="thumb">'+w.title.slice(0,15)+'</div><div class="cbody"><strong>'+w.title+'</strong><small style="color:#9fa1a3">By '+w.creator_name+'</small></div>';
       it.icon+'</div><div class="cbody"><strong>'+it.name+
       '</strong><small style="color:#9fa1a3">'+it.desc+
       '</small></div>';
@@ -1223,7 +1223,7 @@ const d=new THREE.DirectionalLight(0xffffff,.8);
 d.position.set(15,25,10);scene.add(d);
 scene.add(new THREE.GridHelper(60,60,0x444444,0x666666));
 mkPart('Baseplate','part','#4b974b',[0,-.5,0], [32, 1, 32],'box');
-mkPart('SpawnPad','spawn','#a3a2a5', [0, .25, 0, 4, .5, 4],'box');
+mkPart('SpawnPad','spawn','#a3a2a5',[0,.25,0],[4,.5,4],'box');
 mkPart('LavaStep','kill','#d9383a',[0,.5,-6], [6, 1, 2],'box');
 mkPart('GoalPlat','part','#f5cd30',[0,2,-12], [5, 1, 5],'box');
 mkAvatar();pGrp.visible=false;
@@ -1259,7 +1259,7 @@ const r=ren.domElement.getBoundingClientRect();
 if(e.clientX<r.left||e.clientX>r.right||
 e.clientY<r.top||e.clientY>r.bottom)return;
 ndc.x=((e.clientX-r.left)/r.width)*2-1;
-ndc.y=-((e.clientY-r.top)/r.height)2+1;
+ndc.y=-((e.clientY-r.top)/r.height)*2+1;
 ray.setFromCamera(ndc,cam);
 const hits=ray.intersectObjects(parts.map(p=>p.mesh));
 if(hits.length>0){
@@ -1267,9 +1267,10 @@ const h=hits [0];
 if(stampOn&&selItem){
 const it=selItem;
 const pos=[
-Math.round(h.point.x2)/2,
-Math.round((h.point.y+it [5] [1]/2)2)/2,
-Math.round(h.point.z2)/2
+const pos=[
+Math.round(h.point.x*2)/2,
+Math.round((h.point.y+it[5][1]/2)*2)/2,
+Math.round(h.point.z*2)/2
 ];
 selPart(mkPart(it [0]+'_'+(parts.length+1),
 it [3],it [4],pos,[...it [5]],it [2]));
@@ -1315,7 +1316,7 @@ l.innerHTML='';
 parts.forEach(p=>{
 const d=document.createElement('div');
 d.className='pitem'+(selP===p?' sel':'');
-d.innerHTML=''+p.name+''+
+d.innerHTML='<span>'+p.name+'</span><small>'+p.shape+'</small>';
 p.shape+'';
 d.onclick=()=>selPart(p);l.appendChild(d);
 });
@@ -1419,7 +1420,7 @@ pGrp.position.y=ty;vy=0;gnd=true;
 }
 }
 }
-pGrp.position.x+=mxsp;pGrp.position.z+=mzsp;
+pGrp.position.x+=mx*sp;pGrp.position.z+=mz*sp;
 if(mx||mz)pGrp.rotation.y=Math.atan2(mx,mz);
 if(pGrp.position.y<-25)respawn();
 cam.position.set(pGrp.position.x+Math.sin(yaw)*9,
