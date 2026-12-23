@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloxForge — Online Sandbox & Studio</title>
+  <script src="https://unpkg.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #191b1d; color: #f2f4f5; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { background: #232527; border-bottom: 1px solid #393b3d; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+    .brand { font-weight: 800; font-size: 20px; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand span { background: #00b06f; padding: 2px 7px; border-radius: 4px; font-size: 13px; }
+    nav button { background: transparent; border: none; color: #bdbebe; font-size: 15px; font-weight: 600; padding: 14px 16px; cursor: pointer; border-bottom: 3px solid transparent; }
+    nav button.active, nav button:hover { color: #fff; border-bottom-color: #fff; }
+    .user-bar { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+    .bux-pill { background: #2f3235; padding: 5px 10px; border-radius: 14px; color: #00e68a; font-weight: 700; }
+    .btn { background: #00b06f; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #009960; }
+    .btn-secondary { background: #393b3d; }
+    .btn-danger { background: #d9383a; }
+    .view { display: none; flex: 1; overflow-y: auto; padding: 24px; }
+    .view.active { display: flex; }
+
+    #auth-overlay { position: fixed; inset: 0; background: rgba(15,17,19,0.94); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .auth-box { background: #232527; border: 1px solid #393b3d; border-radius: 10px; padding: 28px; width: 380px; display: flex; flex-direction: column; gap: 12px; }
+    .auth-box h2 { text-align: center; }
+    .auth-box input { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 10px; border-radius: 5px; font-size: 14px; }
+    .auth-status { font-size: 13px; color: #ff6b6b; min-height: 20px; text-align: center; word-break: break-word; }
+
+    #view-games { flex-direction: column; gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .card { background: #232527; border: 1px solid #393b3d; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-thumb { height: 120px; background: linear-gradient(135deg, #1f6feb, #00b06f); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+    #view-avatar { gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+    .avatar-preview { width: 220px; background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .av-head { width: 46px; height: 46px; border-radius: 6px; background: #f5cd30; }
+    .av-mid { display: flex; gap: 4px; }
+    .av-arm { width: 22px; height: 68px; border-radius: 4px; background: #f5cd30; }
+    .av-torso { width: 56px; height: 68px; border-radius: 4px; background: #0d69ac; }
+    .av-legs { display: flex; gap: 4px; }
+    .av-leg { width: 26px; height: 68px; border-radius: 4px; background: #4b974b; }
+    .avatar-controls { background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 280px; }
+    .color-row { display: flex; justify-content: space-between; align-items: center; }
+
+    #view-studio { padding: 0; overflow: hidden; }
+    .studio-sidebar { width: 260px; background: #232527; border-right: 1px solid #393b3d; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .studio-main { flex: 1; display: flex; flex-direction: column; position: relative; }
+    .studio-toolbar { background: #2b2d30; border-bottom: 1px solid #393b3d; padding: 8px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #canvas-wrap { flex: 1; position: relative; }
+    .part-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
+    .part-item { background: #191b1d; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; }
+    .part-item.selected { background: #0d69ac; }
+    .prop-group { display: flex; flex-direction: column; gap: 6px; font-size: 13px; border-top: 1px solid #393b3d; padding-top: 10px; }
+    .prop-group input, .prop-group select { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 5px; border-radius: 4px; width: 100%; }
+    .hud-tip { position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.65); padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+  <div id="auth-overlay">
+    <div class="auth-box">
+      <h2>BloxForge Online</h2>
+      <p style="font-size:13px;color:#9fa1a3;text-align:center;">Sign up or log in to save your avatar and worlds online.</p>
+      <input id="auth-username" type="text" placeholder="Username (for Sign Up)" />
+      <input id="auth-email" type="email" placeholder="Email address" />
+      <input id="auth-password" type="password" placeholder="Password (min 6 characters)" />
+      <div style="display:flex;gap:8px;">
+        <button class="btn" style="flex:1;" onclick="handleAuth('login')">Log In</button>
+        <button class="btn btn-secondary" style="flex:1;" onclick="handleAuth('signup')">Sign Up</button>
+      </div>
+      <div id="auth-status" class="auth-status"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">BloxForge <span>ONLINE</span></div>
+    <nav>
+      <button class="active" onclick="switchTab('games', this)">Games</button>
+      <button onclick="switchTab('avatar', this)">Avatar</button>
+      <button onclick="switchTab('studio', this)">Create / Studio</button>
+    </nav>
+    <div class="user-bar">
+      <span id="nav-username">Guest</span>
+      <span class="bux-pill" id="nav-bux">100 B$</span>
+      <button class="btn btn-secondary" onclick="handleLogout()">Log Out</button>
+    </div>
+  </header>
+
+  <section id="view-games" class="view active">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>Published Community Worlds</h2>
+      <button class="btn btn-secondary" onclick="loadPublicGames()">Refresh Worlds</button>
+    </div>
+    <div id="games-grid" class="grid"></div>
+  </section>
+
+  <section id="view-avatar" class="view">
+    <div class="avatar-preview">
+      <div id="prev-head" class="av-head"></div>
+      <div class="av-mid">
+        <div id="prev-larm" class="av-arm"></div>
+        <div id="prev-torso" class="av-torso"></div>
+        <div id="prev-rarm" class="av-arm"></div>
+      </div>
+      <div class="av-legs">
+        <div id="prev-lleg" class="av-leg"></div>
+        <div id="prev-rleg" class="av-leg"></div>
+      </div>
+    </div>
+    <div class="avatar-controls">
+      <h3>Customize Avatar</h3>
+      <div class="color-row"><span>Head & Arms</span><input type="color" id="col-skin" value="#f5cd30" onchange="updateAvatarPreview()" /></div>
+      <div class="color-row"><span>Torso</span><input type="color" id="col-torso" value="#0d69ac" onchange="updateAvatarPreview()" /></div>
+      <div class="color-row"><span>Legs</span><input type="color" id="col-legs" value="#4b974b" onchange="updateAvatarPreview()" /></div>
+      <button class="btn" onclick="saveAvatarOnline()">Save Avatar to Cloud</button>
+      <span id="avatar-msg" style="font-size:13px;color:#00e68a;"></span>
+    </div>
+  </section>
+
+  <section id="view-studio" class="view">
+    <div class="studio-sidebar">
+      <strong>Explorer</strong>
+      <div id="explorer-list" class="part-list"></div>
+      <div id="inspector" class="prop-group" style="display:none;">
+        <strong>Properties</strong>
+        <label>Name <input id="prop-name" oninput="applyProps()" /></label>
+        <label>Type
+          <select id="prop-type" onchange="applyProps()">
+            <option value="part">Normal Part</option>
+            <option value="kill">Kill Brick</option>
+            <option value="spawn">Spawn Location</option>
+          </select>
+        </label>
+        <label>Color <input type="color" id="prop-color" oninput="applyProps()" /></label>
+        <label>Position (X, Y, Z)
+          <div style="display:flex;gap:4px;">
+            <input type="number" id="prop-px" step="0.5" oninput="applyProps()" />
+            <input type="number" id="prop-py" step="0.5" oninput="applyProps()" />
+            <input type="number" id="prop-pz" step="0.5" oninput="applyProps()" />
+          </div>
+        </label>
+        <label>Size (W, H, D)
+          <div style="display:flex;gap:4px;">
+            <input type="number" id="prop-sx" step="0.5" min="0.5" oninput="applyProps()" />
+            <input type="number" id="prop-sy" step="0.5" min="0.5" oninput="applyProps()" />
+            <input type="number" id="prop-sz" step="0.5" min="0.5" oninput="applyProps()" />
+          </div>
+        </label>
+        <button class="btn btn-danger" onclick="deleteSelected()">Delete Part</button>
+      </div>
+    </div>
+    <div class="studio-main">
+      <div class="studio-toolbar">
+        <button class="btn btn-secondary" onclick="addPart('part')">+ Block</button>
+        <button class="btn btn-secondary" onclick="addPart('kill')">+ Kill Brick</button>
+        <button class="btn btn-secondary" onclick="addPart('spawn')">+ Spawn</button>
+        <input id="world-title" type="text" value="My Classic Obby" style="background:#191b1d;border:1px solid #393b3d;color:#fff;padding:6px 10px;border-radius:4px;" />
+        <button class="btn" onclick="publishWorldOnline()">Save & Publish Online</button>
+        <button id="play-btn" class="btn" style="background:#1f6feb;" onclick="togglePlayMode()">▶ Play Test</button>
+      </div>
+      <div id="canvas-wrap">
+        <div class="hud-tip" id="studio-tip">Studio Mode: Drag to orbit camera • Click Explorer items to edit</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================
+    // ONLY EDIT THESE TWO LINES WITH YOUR SUPABASE KEYS
+    // =========================================================
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+    let sb = null;
+    const statusBox = document.getElementById('auth-status');
+
+    // Immediate self-check on page load
+    if (!window.supabase) {
+      statusBox.textContent = 'Error: Supabase library failed to load. Check internet connection.';
+    } else if (SUPABASE_URL.includes('YOUR_PROJECT_ID') || SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')) {
+      statusBox.textContent = 'Setup needed: Paste your Project URL and Anon Key into lines 173–174 of index.html.';
+    } else {
+      try {
+        sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
+        statusBox.style.color = '#00e68a';
+        statusBox.textContent = 'Connected to Supabase! Enter email & password above.';
+      } catch (e) {
+        statusBox.textContent = 'Key format error: ' + e.message;
+      }
+    }
+
+    let currentUser = null;
+    let currentProfile = { username: 'Builder', skin: '#f5cd30', torso: '#0d69ac', legs: '#4b974b', bux: 100 };
+
+    async function handleAuth(mode) {
+      statusBox.style.color = '#ff6b6b';
+      if (!sb) {
+        statusBox.textContent = 'Supabase is not configured yet—check lines 173–174 in index.html.';
+        return;
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const username = document.getElementById('auth-username').value.trim() || 'Player_' + Math.floor(Math.random() * 9000);
+
+      if (!email || !email.includes('@')) {
+        statusBox.textContent = 'Please type a valid email address first.';
+        return;
+      }
+      if (password.length < 6) {
+        statusBox.textContent = 'Password must be at least 6 characters long.';
+        return;
+      }
+
+      statusBox.style.color = '#f5cd30';
+      statusBox.textContent = mode === 'signup' ? 'Creating account...' : 'Logging in...';
+
+      try {
+        if (mode === 'signup') {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = error.message; return; }
+          if (!data.session) {
+            statusBox.style.color = '#ff6b6b';
+            statusBox.textContent = 'Go to Supabase -> Authentication -> Providers -> Email and turn OFF "Confirm email", then click Log In.';
+            return;
+          }
+          const { error: profErr } = await sb.from('profiles').upsert({
+            id: data.user.id, username, skin: '#f5cd30', torso: '#0d69ac', legs: '#4b974b', bux: 100
+          });
+          if (profErr) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = 'Database error: ' + profErr.message; return; }
+          initSession(data.user);
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = error.message; return; }
+          initSession(data.user);
+        }
+      } catch (err) {
+        statusBox.style.color = '#ff6b6b';
+        statusBox.textContent = 'Network error: ' + (err.message || err);
+      }
+    }
+
+    async function initSession(user) {
+      currentUser = user;
+      document.getElementById('auth-overlay').style.display = 'none';
+      const { data } = await sb.from('profiles').select('*').eq('id', user.id).single();
+      if (data) currentProfile = data;
+      document.getElementById('nav-username').textContent = currentProfile.username;
+      document.getElementById('nav-bux').textContent = (currentProfile.bux || 100) + ' B$';
+      document.getElementById('col-skin').value = currentProfile.skin;
+      document.getElementById('col-torso').value = currentProfile.torso;
+      document.getElementById('col-legs').value = currentProfile.legs;
+      updateAvatarPreview();
+      loadPublicGames();
+    }
+
+    async function handleLogout() {
+      if (sb) await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function saveAvatarOnline() {
+      if (!currentUser || !sb) return;
+      currentProfile.skin = document.getElementById('col-skin').value;
+      currentProfile.torso = document.getElementById('col-torso').value;
+      currentProfile.legs = document.getElementById('col-legs').value;
+      const { error } = await sb.from('profiles').update({
+        skin: currentProfile.skin, torso: currentProfile.torso, legs: currentProfile.legs
+      }).eq('id', currentUser.id);
+      document.getElementById('avatar-msg').textContent = error ? error.message : 'Saved to cloud!';
+      rebuildPlayerAvatar();
+    }
+
+    async function publishWorldOnline() {
+      if (!currentUser || !sb) return;
+      const title = document.getElementById('world-title').value.trim() || 'Untitled Place';
+      const serialized = worldParts.map(p => ({
+        name: p.name, type: p.type, color: p.color,
+        pos: [p.mesh.position.x, p.mesh.position.y, p.mesh.position.z],
+        size: [p.size[0], p.size[1], p.size[2]]
+      }));
+      const { error } = await sb.from('worlds').upsert({
+        owner_id: currentUser.id, creator_name: currentProfile.username, title, map_data: serialized
+      }, { onConflict: 'owner_id,title' });
+      alert(error ? 'Save error: ' + error.message : 'World saved online!');
+      loadPublicGames();
+    }
+
+    async function loadPublicGames() {
+      const grid = document.getElementById('games-grid');
+      if (!sb) return;
+      grid.innerHTML = '<p style="color:#9fa1a3;">Loading online worlds...</p>';
+      const { data, error } = await sb.from('worlds').select('*').order('created_at', { ascending: false });
+      if (error || !data || data.length === 0) {
+        grid.innerHTML = '<p style="color:#9fa1a3;">No online worlds published yet. Open Create / Studio to publish the first one!</p>';
+        return;
+      }
+      grid.innerHTML = '';
+      data.forEach(w => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-thumb">${w.title.slice(0, 14)}</div>
+          <div class="card-body">
+            <strong>${w.title}</strong>
+            <div style="font-size:12px;color:#9fa1a3;">By ${w.creator_name} • ${w.map_data.length} parts</div>
+            <button class="btn" onclick='loadWorldAndPlay(${JSON.stringify(w).replace(/'/g, "&#39;")})'>▶ Play World</button>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tab === 'studio') resizeRenderer();
+    }
+
+    function updateAvatarPreview() {
+      const skin = document.getElementById('col-skin').value;
+      const torso = document.getElementById('col-torso').value;
+      const legs = document.getElementById('col-legs').value;
+      ['prev-head', 'prev-larm', 'prev-rarm'].forEach(id => document.getElementById(id).style.background = skin);
+      document.getElementById('prev-torso').style.background = torso;
+      ['prev-lleg', 'prev-rleg'].forEach(id => document.getElementById(id).style.background = legs);
+    }
+
+    let scene, camera, renderer, playerGroup;
+    let worldParts = [], selectedPart = null, isPlaying = false;
+    const keys = {};
+    let velY = 0, onGround = false, camYaw = 0, isDragging = false, prevMouse = { x: 0, y: 0 };
+
+    function init3D() {
+      const wrap = document.getElementById('canvas-wrap');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x87ceeb);
+      camera = new THREE.PerspectiveCamera(60, (wrap.clientWidth || 800) / (wrap.clientHeight || 500), 0.1, 500);
+      camera.position.set(12, 12, 16);
+      camera.lookAt(0, 1, 0);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(wrap.clientWidth || 800, wrap.clientHeight || 500);
+      wrap.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+      dir.position.set(15, 25, 10);
+      scene.add(dir);
+      scene.add(new THREE.GridHelper(60, 60, 0x444444, 0x666666));
+
+      createPartData('Baseplate', 'part', '#4b974b', [0, -0.5, 0], [30, 1, 30]);
+      createPartData('SpawnPad', 'spawn', '#a3a2a5', [0, 0.25, 0], [4, 0.5, 4]);
+      createPartData('LavaStep', 'kill', '#d9383a', [0, 0.5, -6], [6, 1, 2]);
+      createPartData('GoalPlatform', 'part', '#f5cd30', [0, 2, -12], [5, 1, 5]);
+
+      rebuildPlayerAvatar();
+      playerGroup.visible = false;
+
+      wrap.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('mouseup', () => isDragging = false);
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        camYaw -= (e.clientX - prevMouse.x) * 0.008;
+        prevMouse = { x: e.clientX, y: e.clientY };
+        if (!isPlaying) {
+          camera.position.x = Math.sin(camYaw) * 20;
+          camera.position.z = Math.cos(camYaw) * 20;
+          camera.lookAt(0, 1, 0);
+        }
+      });
+      window.addEventListener('keydown', e => keys[e.code] = true);
+      window.addEventListener('keyup', e => keys[e.code] = false);
+      window.addEventListener('resize', resizeRenderer);
+      animate();
+    }
+
+    function resizeRenderer() {
+      const wrap = document.getElementById('canvas-wrap');
+      if (!renderer || !wrap.clientWidth) return;
+      camera.aspect = wrap.clientWidth / wrap.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    }
+
+    function createPartData(name, type, color, pos, size) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color }));
+      mesh.position.set(pos[0], pos[1], pos[2]);
+      mesh.scale.set(size[0], size[1], size[2]);
+      scene.add(mesh);
+      const item = { id: Math.random().toString(36).slice(2), name, type, color, size: [...size], mesh };
+      worldParts.push(item);
+      refreshExplorer();
+      return item;
+    }
+
+    function addPart(type) {
+      const color = type === 'kill' ? '#d9383a' : type === 'spawn' ? '#a3a2a5' : '#0d69ac';
+      const label = type === 'kill' ? 'KillBrick' : type === 'spawn' ? 'Spawn' : 'Part';
+      selectPart(createPartData(label + '_' + worldParts.length, type, color, [0, 2, 0], [3, 1, 3]));
+    }
+
+    function refreshExplorer() {
+      const list = document.getElementById('explorer-list');
+      list.innerHTML = '';
+      worldParts.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'part-item' + (selectedPart === p ? ' selected' : '');
+        div.innerHTML = `<span>${p.name}</span><small>${p.type}</small>`;
+        div.onclick = () => selectPart(p);
+        list.appendChild(div);
+      });
+    }
+
+    function selectPart(p) {
+      selectedPart = p;
+      refreshExplorer();
+      const insp = document.getElementById('inspector');
+      if (!p) { insp.style.display = 'none'; return; }
+      insp.style.display = 'flex';
+      document.getElementById('prop-name').value = p.name;
+      document.getElementById('prop-type').value = p.type;
+      document.getElementById('prop-color').value = p.color;
+      document.getElementById('prop-px').value = p.mesh.position.x;
+      document.getElementById('prop-py').value = p.mesh.position.y;
+      document.getElementById('prop-pz').value = p.mesh.position.z;
+      document.getElementById('prop-sx').value = p.size[0];
+      document.getElementById('prop-sy').value = p.size[1];
+      document.getElementById('prop-sz').value = p.size[2];
+    }
+
+    function applyProps() {
+      if (!selectedPart) return;
+      selectedPart.name = document.getElementById('prop-name').value;
+      selectedPart.type = document.getElementById('prop-type').value;
+      selectedPart.color = document.getElementById('prop-color').value;
+      selectedPart.mesh.material.color.set(selectedPart.color);
+      selectedPart.mesh.position.set(
+        parseFloat(document.getElementById('prop-px').value) || 0,
+        parseFloat(document.getElementById('prop-py').value) || 0,
+        parseFloat(document.getElementById('prop-pz').value) || 0
+      );
+      selectedPart.size = [
+        Math.max(0.5, parseFloat(document.getElementById('prop-sx').value) || 1),
+        Math.max(0.5, parseFloat(document.getElementById('prop-sy').value) || 1),
+        Math.max(0.5, parseFloat(document.getElementById('prop-sz').value) || 1)
+      ];
+      selectedPart.mesh.scale.set(...selectedPart.size);
+      refreshExplorer();
+    }
+
+    function deleteSelected() {
+      if (!selectedPart) return;
+      scene.remove(selectedPart.mesh);
+      worldParts = worldParts.filter(p => p !== selectedPart);
+      selectPart(null);
+    }
+
+    function rebuildPlayerAvatar() {
+      if (playerGroup) scene.remove(playerGroup);
+      playerGroup = new THREE.Group();
+      const skinMat = new THREE.MeshLambertMaterial({ color: currentProfile.skin });
+      const torsoMat = new THREE.MeshLambertMaterial({ color: currentProfile.torso });
+      const legMat = new THREE.MeshLambertMaterial({ color: currentProfile.legs });
+      const addBox = (w, h, d, mat, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        playerGroup.add(m);
+      };
+      addBox(0.8, 0.8, 0.8, skinMat, 0, 2.6, 0);
+      addBox(1.2, 1.2, 0.6, torsoMat, 0, 1.6, 0);
+      addBox(0.5, 1.2, 0.5, skinMat, -0.9, 1.6, 0);
+      addBox(0.5, 1.2, 0.5, skinMat, 0.9, 1.6, 0);
+      addBox(0.55, 1.0, 0.55, legMat, -0.32, 0.5, 0);
+      addBox(0.55, 1.0, 0.55, legMat, 0.32, 0.5, 0);
+      scene.add(playerGroup);
+    }
+
+    function respawnPlayer() {
+      const sp = worldParts.find(p => p.type === 'spawn');
+      playerGroup.position.set(sp ? sp.mesh.position.x : 0, sp ? sp.mesh.position.y + sp.size[1] / 2 + 0.1 : 2, sp ? sp.mesh.position.z : 0);
+      velY = 0;
+    }
+
+    function togglePlayMode() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById('play-btn');
+      const tip = document.getElementById('studio-tip');
+      if (isPlaying) {
+        btn.textContent = '■ Stop';
+        btn.style.background = '#d9383a';
+        tip.textContent = 'Play Mode: WASD / Arrows to move • Space to jump • Drag mouse to turn camera';
+        playerGroup.visible = true;
+        respawnPlayer();
+      } else {
+        btn.textContent = '▶ Play Test';
+        btn.style.background = '#1f6feb';
+        tip.textContent = 'Studio Mode: Drag to orbit camera • Click Explorer items to edit';
+        playerGroup.visible = false;
+      }
+    }
+
+    function loadWorldAndPlay(world) {
+      worldParts.forEach(p => scene.remove(p.mesh));
+      worldParts = [];
+      selectPart(null);
+      document.getElementById('world-title').value = world.title;
+      world.map_data.forEach(d => createPartData(d.name, d.type, d.color, d.pos, d.size));
+      switchTab('studio', document.querySelectorAll('nav button')[2]);
+      if (!isPlaying) togglePlayMode();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (isPlaying && playerGroup) {
+        const speed = 0.14;
+        let moveX = 0, moveZ = 0;
+        if (keys['KeyW'] || keys['ArrowUp']) { moveX -= Math.sin(camYaw); moveZ -= Math.cos(camYaw); }
+        if (keys['KeyS'] || keys['ArrowDown']) { moveX += Math.sin(camYaw); moveZ += Math.cos(camYaw); }
+        if (keys['KeyA'] || keys['ArrowLeft']) { moveX -= Math.cos(camYaw); moveZ += Math.sin(camYaw); }
+        if (keys['KeyD'] || keys['ArrowRight']) { moveX += Math.cos(camYaw); moveZ -= Math.sin(camYaw); }
+        playerGroup.position.x += moveX * speed;
+        playerGroup.position.z += moveZ * speed;
+        if (moveX || moveZ) playerGroup.rotation.y = Math.atan2(moveX, moveZ);
+
+        if (keys['Space'] && onGround) { velY = 0.24; onGround = false; }
+        velY -= 0.012;
+        playerGroup.position.y += velY;
+        onGround = false;
+
+        for (const p of worldParts) {
+          const hx = p.size[0] / 2 + 0.4, hy = p.size[1] / 2, hz = p.size[2] / 2 + 0.4;
+          const dx = Math.abs(playerGroup.position.x - p.mesh.position.x);
+          const dz = Math.abs(playerGroup.position.z - p.mesh.position.z);
+          const topY = p.mesh.position.y + hy, botY = p.mesh.position.y - hy;
+          if (dx < hx && dz < hz && playerGroup.position.y <= topY && playerGroup.position.y + 2.8 >= botY) {
+            if (p.type === 'kill') { respawnPlayer(); break; }
+            if (velY <= 0 && playerGroup.position.y >= topY - 0.5) {
+              playerGroup.position.y = topY;
+              velY = 0;
+              onGround = true;
+            }
+          }
+        }
+        if (playerGroup.position.y < -25) respawnPlayer();
+
+        camera.position.set(
+          playerGroup.position.x + Math.sin(camYaw) * 9,
+          playerGroup.position.y + 5,
+          playerGroup.position.z + Math.cos(camYaw) * 9
+        );
+        camera.lookAt(playerGroup.position.x, playerGroup.position.y + 2, playerGroup.position.z);
+      }
+      renderer.render(scene, camera);
+    }
+
+    init3D();
+  </script>
+</body>
+</html>
