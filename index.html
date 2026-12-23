@@ -45,12 +45,17 @@
     .avatar-controls { background: #232527; border: 1px solid #393b3d; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 280px; }
     .color-row { display: flex; justify-content: space-between; align-items: center; }
 
+    /* Dedicated Play-Only Screen (Zero Studio Tools) */
+    #view-play { padding: 0; overflow: hidden; flex-direction: column; }
+    .player-topbar { background: #232527; border-bottom: 1px solid #393b3d; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; }
+    #play-canvas-wrap { flex: 1; position: relative; }
+
+    /* Dedicated Studio Editor Screen */
     #view-studio { padding: 0; overflow: hidden; }
     .studio-sidebar { width: 260px; background: #232527; border-right: 1px solid #393b3d; padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
     .studio-main { flex: 1; display: flex; flex-direction: column; position: relative; }
-    .studio-toolbar, .player-topbar { background: #2b2d30; border-bottom: 1px solid #393b3d; padding: 8px 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .player-topbar { justify-content: space-between; display: none; }
-    #canvas-wrap { flex: 1; position: relative; }
+    .studio-toolbar { background: #2b2d30; border-bottom: 1px solid #393b3d; padding: 8px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    #studio-canvas-wrap { flex: 1; position: relative; }
     .part-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
     .part-item { background: #191b1d; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; }
     .part-item.selected { background: #0d69ac; }
@@ -58,11 +63,11 @@
     .prop-group input, .prop-group select { background: #191b1d; border: 1px solid #393b3d; color: #fff; padding: 5px; border-radius: 4px; width: 100%; }
     .hud-tip { position: absolute; bottom: 12px; left: 12px; background: rgba(0,0,0,0.65); padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; }
 
-    /* Classic Roblox Top-Right Player Leaderboard */
-    .rbx-playerlist { position: absolute; top: 12px; right: 12px; width: 215px; background: rgba(25, 27, 29, 0.82); border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; overflow: hidden; backdrop-filter: blur(4px); display: none; z-index: 20; }
-    .rbx-pl-header { background: rgba(0, 0, 0, 0.55); padding: 6px 10px; font-size: 12px; font-weight: 700; color: #d4d6d8; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); }
-    .rbx-pl-row { padding: 6px 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    .rbx-pl-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Classic Roblox Top-Right Player List */
+    .rbx-playerlist { position: absolute; top: 12px; right: 12px; width: 220px; background: rgba(25, 27, 29, 0.86); border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; overflow: hidden; backdrop-filter: blur(4px); z-index: 30; }
+    .rbx-pl-header { background: rgba(0, 0, 0, 0.6); padding: 7px 10px; font-size: 12px; font-weight: 700; color: #d4d6d8; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .rbx-pl-row { padding: 7px 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .rbx-pl-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #fff; }
     .rbx-pl-badge { font-size: 10px; background: #00b06f; color: #fff; padding: 1px 5px; border-radius: 3px; }
     .rbx-pl-bux { font-size: 12px; color: #00e68a; font-weight: 700; }
   </style>
@@ -72,15 +77,15 @@
   <div id="auth-overlay">
     <div class="auth-box">
       <h2>BloxForge Online</h2>
-      <p style="font-size:13px;color:#9fa1a3;text-align:center;">Sign up with a Roblox-style username, log in, or play as guest.</p>
-      <input id="auth-username" type="text" maxlength="20" placeholder="Username (e.g. CoolBuilder99)" />
+      <p style="font-size:13px;color:#9fa1a3;text-align:center;">Choose your Roblox-style username and sign up or play as guest.</p>
+      <input id="auth-username" type="text" maxlength="20" placeholder="Username (e.g. ShadowBlox26)" />
       <input id="auth-email" type="email" placeholder="Email address" />
       <input id="auth-password" type="password" placeholder="Password (min 6 characters)" />
       <div style="display:flex;gap:8px;">
         <button class="btn" style="flex:1;" onclick="handleAuth('login')">Log In</button>
         <button class="btn btn-secondary" style="flex:1;" onclick="handleAuth('signup')">Sign Up</button>
       </div>
-      <button class="btn" style="background:#1f6feb;" onclick="enterGuestMode()">▶ Play Now (Guest Mode)</button>
+      <button class="btn" style="background:#1f6feb;" onclick="enterGuestMode()">▶ Play as Guest (Uses Username Above)</button>
       <div id="auth-status" class="auth-status">Loading engine...</div>
     </div>
   </div>
@@ -93,12 +98,13 @@
       <button id="tab-studio" onclick="openStudioEditor()">Create / Studio</button>
     </nav>
     <div class="user-bar">
-      <span id="nav-username" style="font-weight:700;">Guest</span>
+      <span id="nav-username" style="font-weight:700;">Player</span>
       <span class="bux-pill" id="nav-bux">100 B$</span>
       <button class="btn btn-secondary" onclick="handleLogout()">Account / Log Out</button>
     </div>
   </header>
 
+  <!-- 1. GAMES DISCOVERY PAGE -->
   <section id="view-games" class="view active">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <h2>Community & Starter Worlds</h2>
@@ -107,6 +113,7 @@
     <div id="games-grid" class="grid"></div>
   </section>
 
+  <!-- 2. AVATAR CUSTOMIZER PAGE -->
   <section id="view-avatar" class="view">
     <div class="avatar-preview">
       <div id="prev-head" class="av-head"></div>
@@ -130,8 +137,34 @@
     </div>
   </section>
 
+  <!-- 3. DEDICATED PLAY-ONLY SCREEN (NO EDITING TOOLS AT ALL) -->
+  <section id="view-play" class="view">
+    <div class="player-topbar">
+      <div>
+        <strong id="playing-world-title">Playing World</strong>
+        <span id="playing-world-creator" style="font-size:12px;color:#9fa1a3;margin-left:8px;"></span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" onclick="respawnPlayer()">Respawn</button>
+        <button class="btn btn-danger" onclick="leaveGame()">✕ Leave Game</button>
+      </div>
+    </div>
+    <div id="play-canvas-wrap">
+      <!-- Classic Roblox Top-Right Player List -->
+      <div id="rbx-playerlist" class="rbx-playerlist">
+        <div class="rbx-pl-header">
+          <span id="pl-count">Players (1)</span>
+          <span>B$</span>
+        </div>
+        <div id="pl-rows"></div>
+      </div>
+      <div class="hud-tip">WASD / Arrows to move • Space to jump • Drag mouse to turn camera</div>
+    </div>
+  </section>
+
+  <!-- 4. DEDICATED STUDIO EDITOR SCREEN -->
   <section id="view-studio" class="view">
-    <div id="studio-sidebar" class="studio-sidebar">
+    <div class="studio-sidebar">
       <strong>Explorer</strong>
       <div id="explorer-list" class="part-list"></div>
       <div id="inspector" class="prop-group" style="display:none;">
@@ -163,35 +196,15 @@
       </div>
     </div>
     <div class="studio-main">
-      <div id="player-topbar" class="player-topbar">
-        <div>
-          <strong id="playing-world-title">Playing World</strong>
-          <span id="playing-world-creator" style="font-size:12px;color:#9fa1a3;margin-left:8px;"></span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-secondary" onclick="respawnPlayer()">Respawn</button>
-          <button class="btn btn-danger" onclick="leaveGame()">✕ Leave Game</button>
-        </div>
-      </div>
-
-      <div id="studio-toolbar" class="studio-toolbar">
+      <div class="studio-toolbar">
         <button class="btn btn-secondary" onclick="addPart('part')">+ Block</button>
         <button class="btn btn-secondary" onclick="addPart('kill')">+ Kill Brick</button>
         <button class="btn btn-secondary" onclick="addPart('spawn')">+ Spawn</button>
         <input id="world-title" type="text" value="My Classic Obby" style="background:#191b1d;border:1px solid #393b3d;color:#fff;padding:6px 10px;border-radius:4px;" />
         <button class="btn" onclick="publishWorldOnline()">Save & Publish</button>
-        <button id="play-btn" class="btn" style="background:#1f6feb;" onclick="togglePlayMode()">▶ Play Test</button>
+        <button id="play-btn" class="btn" style="background:#1f6feb;" onclick="toggleStudioTest()">▶ Test in Studio</button>
       </div>
-
-      <div id="canvas-wrap">
-        <!-- Classic Roblox Top-Right Player List -->
-        <div id="rbx-playerlist" class="rbx-playerlist">
-          <div class="rbx-pl-header">
-            <span id="pl-count">Players (1)</span>
-            <span>B$</span>
-          </div>
-          <div id="pl-rows"></div>
-        </div>
+      <div id="studio-canvas-wrap">
         <div class="hud-tip" id="studio-tip">Studio Mode: Drag to orbit camera • Click Explorer items to edit</div>
       </div>
     </div>
@@ -206,11 +219,18 @@
 
     let sb = null;
     let currentUser = null;
-    let isLockedPlayOnly = false;
     let presenceChannel = null;
     let currentWorldCreator = '';
-    let currentProfile = JSON.parse(localStorage.getItem('bf_profile') || 'null') || {
-      username: 'Guest_' + Math.floor(1000 + Math.random() * 9000),
+
+    // Clear old legacy "Builder" cache if present
+    let storedProfile = JSON.parse(localStorage.getItem('bf_profile') || 'null');
+    if (storedProfile && storedProfile.username === 'Builder') {
+      localStorage.removeItem('bf_profile');
+      storedProfile = null;
+    }
+
+    let currentProfile = storedProfile || {
+      username: 'Player_' + Math.floor(1000 + Math.random() * 9000),
       skin: '#f5cd30', torso: '#0d69ac', legs: '#4b974b', bux: 100
     };
     const statusBox = document.getElementById('auth-status');
@@ -237,19 +257,19 @@
       try {
         await loadScript(cdn + '@supabase/supabase-js@2/dist/umd/supabase.min.js');
       } catch (e) {
-        statusBox.textContent = 'Online login library blocked—click "Play Now" to play offline!';
+        statusBox.textContent = 'Online login library blocked—click "Play as Guest" to play!';
         return;
       }
 
       if (SUPABASE_URL.includes('PASTE_YOUR_PROJECT_URL') || !SUPABASE_URL.startsWith('http')) {
-        statusBox.textContent = 'Click "Play Now" below, or paste your Supabase URL into EDIT LINE 1.';
+        statusBox.textContent = 'Paste your Supabase Project URL into EDIT LINE 1, or click Play as Guest.';
       } else if (SUPABASE_ANON_KEY.includes('PASTE_YOUR_ANON_KEY')) {
-        statusBox.textContent = 'Click "Play Now" below, or paste your Supabase Anon Key into EDIT LINE 2.';
+        statusBox.textContent = 'Paste your Supabase Anon Key into EDIT LINE 2, or click Play as Guest.';
       } else {
         try {
           sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
           statusBox.style.color = '#00e68a';
-          statusBox.textContent = 'Online database connected! Sign up, log in, or play as guest.';
+          statusBox.textContent = 'Online database connected! Type your username, email & password.';
         } catch (e) {
           statusBox.textContent = 'Supabase key error: ' + e.message;
         }
@@ -257,7 +277,7 @@
       renderStarterGames();
     }
 
-    function sanitizeRobloxUsername(raw, emailFallback) {
+    function cleanUsername(raw, emailFallback) {
       let clean = (raw || '').trim().replace(/[^a-zA-Z0-9_]/g, '');
       if (!clean && emailFallback) {
         clean = emailFallback.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '');
@@ -265,23 +285,29 @@
       return clean.slice(0, 20) || 'Player_' + Math.floor(1000 + Math.random() * 9000);
     }
 
-    function enterGuestMode() {
-      const typedName = document.getElementById('auth-username').value.trim();
-      if (typedName) currentProfile.username = sanitizeRobloxUsername(typedName);
-      document.getElementById('auth-overlay').style.display = 'none';
+    function applyProfileToUI() {
       document.getElementById('nav-username').textContent = currentProfile.username;
+      document.getElementById('nav-bux').textContent = (currentProfile.bux || 100) + ' B$';
       document.getElementById('col-skin').value = currentProfile.skin;
       document.getElementById('col-torso').value = currentProfile.torso;
       document.getElementById('col-legs').value = currentProfile.legs;
+      localStorage.setItem('bf_profile', JSON.stringify(currentProfile));
       updateAvatarPreview();
       rebuildPlayerAvatar();
+    }
+
+    function enterGuestMode() {
+      const typed = document.getElementById('auth-username').value.trim();
+      if (typed) currentProfile.username = cleanUsername(typed);
+      document.getElementById('auth-overlay').style.display = 'none';
+      applyProfileToUI();
       loadPublicGames();
     }
 
     async function handleAuth(mode) {
       statusBox.style.color = '#ff6b6b';
       if (!sb) {
-        statusBox.textContent = 'Online keys not set yet—click "Play Now" above to jump straight in!';
+        statusBox.textContent = 'Supabase keys not set yet—click "Play as Guest" above!';
         return;
       }
       const email = document.getElementById('auth-email').value.trim();
@@ -289,11 +315,11 @@
       const rawUser = document.getElementById('auth-username').value.trim();
 
       if (mode === 'signup' && rawUser.length < 3) {
-        statusBox.textContent = 'Enter a Roblox-style username (at least 3 letters/numbers).';
+        statusBox.textContent = 'Type a Roblox-style username (at least 3 characters) in the top box.';
         return;
       }
       if (!email || !email.includes('@')) {
-        statusBox.textContent = 'Enter a valid email address (example: player@gmail.com).';
+        statusBox.textContent = 'Enter a valid email address.';
         return;
       }
       if (password.length < 6) {
@@ -301,35 +327,38 @@
         return;
       }
 
-      const chosenUsername = sanitizeRobloxUsername(rawUser, email);
+      const chosenName = cleanUsername(rawUser, email);
       statusBox.style.color = '#f5cd30';
-      statusBox.textContent = mode === 'signup' ? 'Creating account for ' + chosenUsername + '...' : 'Logging in...';
+      statusBox.textContent = mode === 'signup' ? 'Signing up as ' + chosenName + '...' : 'Logging in...';
 
       try {
         if (mode === 'signup') {
           const { data, error } = await sb.auth.signUp({
             email,
             password,
-            options: { data: { username: chosenUsername } }
+            options: { data: { username: chosenName } }
           });
           if (error) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = error.message; return; }
           if (!data.session) {
             statusBox.style.color = '#ff6b6b';
-            statusBox.textContent = 'In Supabase: Authentication -> Providers -> Email -> turn OFF "Confirm email", then click Log In.';
+            statusBox.textContent = 'Turn OFF "Confirm email" in Supabase -> Authentication -> Providers -> Email, then click Log In.';
             return;
           }
-          currentProfile.username = chosenUsername;
+          currentProfile.username = chosenName;
           await sb.from('profiles').upsert({
             id: data.user.id,
-            username: chosenUsername,
-            skin: '#f5cd30', torso: '#0d69ac', legs: '#4b974b', bux: 100
+            username: chosenName,
+            skin: currentProfile.skin,
+            torso: currentProfile.torso,
+            legs: currentProfile.legs,
+            bux: 100
           });
-          initSession(data.user, chosenUsername);
+          initSession(data.user, chosenName);
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = error.message; return; }
           const metaName = data.user.user_metadata && data.user.user_metadata.username;
-          initSession(data.user, metaName || sanitizeRobloxUsername(rawUser, email));
+          initSession(data.user, metaName || cleanUsername(rawUser, email));
         }
       } catch (err) {
         statusBox.style.color = '#ff6b6b';
@@ -337,14 +366,15 @@
       }
     }
 
-    async function initSession(user, fallbackUsername) {
+    async function initSession(user, fallbackName) {
       currentUser = user;
       document.getElementById('auth-overlay').style.display = 'none';
+
       const { data } = await sb.from('profiles').select('*').eq('id', user.id).single();
-      if (data && data.username) {
+      if (data && data.username && data.username !== 'Builder') {
         currentProfile = data;
       } else {
-        currentProfile.username = fallbackUsername || sanitizeRobloxUsername('', user.email);
+        currentProfile.username = fallbackName || cleanUsername('', user.email);
         await sb.from('profiles').upsert({
           id: user.id,
           username: currentProfile.username,
@@ -354,13 +384,7 @@
           bux: currentProfile.bux || 100
         });
       }
-      document.getElementById('nav-username').textContent = currentProfile.username;
-      document.getElementById('nav-bux').textContent = (currentProfile.bux || 100) + ' B$';
-      document.getElementById('col-skin').value = currentProfile.skin;
-      document.getElementById('col-torso').value = currentProfile.torso;
-      document.getElementById('col-legs').value = currentProfile.legs;
-      updateAvatarPreview();
-      rebuildPlayerAvatar();
+      applyProfileToUI();
       loadPublicGames();
     }
 
@@ -372,15 +396,11 @@
     }
 
     // =========================================================
-    // CLASSIC ROBLOX IN-GAME PLAYER LIST (LIVE PRESENCE)
+    // CLASSIC ROBLOX PLAYER LIST (TOP-RIGHT IN GAME)
     // =========================================================
     function renderPlayerList(players) {
-      const box = document.getElementById('rbx-playerlist');
       const rows = document.getElementById('pl-rows');
       const count = document.getElementById('pl-count');
-      if (!isPlaying) { box.style.display = 'none'; return; }
-
-      box.style.display = 'block';
       count.textContent = `Players (${players.length})`;
       rows.innerHTML = '';
       players.forEach(p => {
@@ -400,8 +420,8 @@
 
     function joinPresenceChannel(worldRoomName) {
       leavePresenceChannel();
-      const selfEntry = [{ username: currentProfile.username, bux: currentProfile.bux || 100 }];
-      renderPlayerList(selfEntry);
+      const selfPlayer = [{ username: currentProfile.username, bux: currentProfile.bux || 100 }];
+      renderPlayerList(selfPlayer);
 
       if (!sb) return;
       const roomKey = 'world_' + worldRoomName.replace(/[^a-zA-Z0-9]/g, '_');
@@ -412,11 +432,11 @@
       presenceChannel
         .on('presence', { event: 'sync' }, () => {
           const state = presenceChannel.presenceState();
-          const activePlayers = [];
+          const list = [];
           Object.keys(state).forEach(k => {
-            if (state[k] && state[k][0]) activePlayers.push(state[k][0]);
+            if (state[k] && state[k][0]) list.push(state[k][0]);
           });
-          renderPlayerList(activePlayers.length ? activePlayers : selfEntry);
+          renderPlayerList(list.length ? list : selfPlayer);
         })
         .subscribe(async status => {
           if (status === 'SUBSCRIBED') {
@@ -433,15 +453,13 @@
         sb.removeChannel(presenceChannel);
         presenceChannel = null;
       }
-      document.getElementById('rbx-playerlist').style.display = 'none';
     }
 
     async function saveAvatarOnline() {
       currentProfile.skin = document.getElementById('col-skin').value;
       currentProfile.torso = document.getElementById('col-torso').value;
       currentProfile.legs = document.getElementById('col-legs').value;
-      localStorage.setItem('bf_profile', JSON.stringify(currentProfile));
-      rebuildPlayerAvatar();
+      applyProfileToUI();
 
       if (currentUser && sb) {
         const { error } = await sb.from('profiles').update({
@@ -449,12 +467,11 @@
         }).eq('id', currentUser.id);
         document.getElementById('avatar-msg').textContent = error ? error.message : 'Saved to cloud!';
       } else {
-        document.getElementById('avatar-msg').textContent = 'Avatar saved to browser!';
+        document.getElementById('avatar-msg').textContent = 'Avatar saved!';
       }
     }
 
     async function publishWorldOnline() {
-      if (isLockedPlayOnly) return;
       const title = document.getElementById('world-title').value.trim() || 'Untitled Place';
       const serialized = worldParts.map(p => ({
         name: p.name, type: p.type, color: p.color,
@@ -470,7 +487,7 @@
         const { error } = await sb.from('worlds').upsert({
           owner_id: currentUser.id, creator_name: currentProfile.username, title, map_data: serialized
         }, { onConflict: 'owner_id,title' });
-        alert(error ? 'Cloud error: ' + error.message : 'World published online!');
+        alert(error ? 'Cloud error: ' + error.message : 'World published online by ' + currentProfile.username + '!');
       } else {
         alert('World saved to your Games list!');
       }
@@ -524,7 +541,7 @@
         const btn = document.createElement('button');
         btn.className = 'btn';
         btn.textContent = '▶ Play World';
-        btn.onclick = () => loadWorldAndPlay(w);
+        btn.onclick = () => launchPlayOnlyWorld(w);
         card.innerHTML = `
           <div class="card-thumb">${w.title.slice(0, 16)}</div>
           <div class="card-body">
@@ -541,23 +558,53 @@
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
       if (btn) btn.classList.add('active');
-      if (tab === 'studio') resizeRenderer();
+    }
+
+    // Moves the 3D canvas into whichever container is active (Play Screen vs Studio Screen)
+    function attachCanvasTo(containerId) {
+      const wrap = document.getElementById(containerId);
+      if (renderer && renderer.domElement && wrap) {
+        wrap.appendChild(renderer.domElement);
+        resizeRenderer(containerId);
+      }
     }
 
     function openStudioEditor() {
-      isLockedPlayOnly = false;
-      currentWorldCreator = currentProfile.username;
-      document.getElementById('studio-sidebar').style.display = 'flex';
-      document.getElementById('studio-toolbar').style.display = 'flex';
-      document.getElementById('player-topbar').style.display = 'none';
-      if (isPlaying) togglePlayMode();
+      leavePresenceChannel();
+      isPlaying = false;
+      document.getElementById('play-btn').textContent = '▶ Test in Studio';
+      document.getElementById('play-btn').style.background = '#1f6feb';
+      document.getElementById('studio-tip').textContent = 'Studio Mode: Drag to orbit camera • Click Explorer items to edit';
+      if (playerGroup) playerGroup.visible = false;
       switchTab('studio', document.getElementById('tab-studio'));
+      attachCanvasTo('studio-canvas-wrap');
+    }
+
+    function launchPlayOnlyWorld(world) {
+      currentWorldCreator = world.creator_name;
+      worldParts.forEach(p => scene.remove(p.mesh));
+      worldParts = [];
+      selectPart(null);
+
+      document.getElementById('playing-world-title').textContent = world.title;
+      document.getElementById('playing-world-creator').textContent = 'By ' + world.creator_name;
+
+      world.map_data.forEach(d => createPartData(d.name, d.type, d.color, d.pos, d.size));
+
+      // Switch to dedicated #view-play screen (zero editing UI exists here)
+      switchTab('play', document.getElementById('tab-games'));
+      attachCanvasTo('play-canvas-wrap');
+
+      isPlaying = true;
+      playerGroup.visible = true;
+      respawnPlayer();
+      joinPresenceChannel(world.title);
     }
 
     function leaveGame() {
-      isLockedPlayOnly = false;
+      isPlaying = false;
+      if (playerGroup) playerGroup.visible = false;
       leavePresenceChannel();
-      if (isPlaying) togglePlayMode();
       switchTab('games', document.getElementById('tab-games'));
     }
 
@@ -576,15 +623,15 @@
     let velY = 0, onGround = false, camYaw = 0, isDragging = false, prevMouse = { x: 0, y: 0 };
 
     function init3D() {
-      const wrap = document.getElementById('canvas-wrap');
+      const wrap = document.getElementById('studio-canvas-wrap');
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x87ceeb);
-      camera = new THREE.PerspectiveCamera(60, (wrap.clientWidth || 800) / (wrap.clientHeight || 500), 0.1, 500);
+      camera = new THREE.PerspectiveCamera(60, 800 / 500, 0.1, 500);
       camera.position.set(12, 12, 16);
       camera.lookAt(0, 1, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(wrap.clientWidth || 800, wrap.clientHeight || 500);
+      renderer.setSize(800, 500);
       wrap.appendChild(renderer.domElement);
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.7));
@@ -601,7 +648,7 @@
       rebuildPlayerAvatar();
       playerGroup.visible = false;
 
-      wrap.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+      renderer.domElement.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
       window.addEventListener('mouseup', () => isDragging = false);
       window.addEventListener('mousemove', e => {
         if (!isDragging) return;
@@ -615,13 +662,16 @@
       });
       window.addEventListener('keydown', e => keys[e.code] = true);
       window.addEventListener('keyup', e => keys[e.code] = false);
-      window.addEventListener('resize', resizeRenderer);
+      window.addEventListener('resize', () => {
+        const activeWrap = document.getElementById('view-play').classList.contains('active') ? 'play-canvas-wrap' : 'studio-canvas-wrap';
+        resizeRenderer(activeWrap);
+      });
       animate();
     }
 
-    function resizeRenderer() {
-      const wrap = document.getElementById('canvas-wrap');
-      if (!renderer || !wrap.clientWidth) return;
+    function resizeRenderer(wrapId) {
+      const wrap = document.getElementById(wrapId);
+      if (!renderer || !wrap || !wrap.clientWidth) return;
       camera.aspect = wrap.clientWidth / wrap.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(wrap.clientWidth, wrap.clientHeight);
@@ -639,7 +689,6 @@
     }
 
     function addPart(type) {
-      if (isLockedPlayOnly) return;
       const color = type === 'kill' ? '#d9383a' : type === 'spawn' ? '#a3a2a5' : '#0d69ac';
       const label = type === 'kill' ? 'KillBrick' : type === 'spawn' ? 'Spawn' : 'Part';
       selectPart(createPartData(label + '_' + worldParts.length, type, color, [0, 2, 0], [3, 1, 3]));
@@ -658,7 +707,6 @@
     }
 
     function selectPart(p) {
-      if (isLockedPlayOnly) return;
       selectedPart = p;
       refreshExplorer();
       const insp = document.getElementById('inspector');
@@ -676,7 +724,7 @@
     }
 
     function applyProps() {
-      if (!selectedPart || isLockedPlayOnly) return;
+      if (!selectedPart) return;
       selectedPart.name = document.getElementById('prop-name').value;
       selectedPart.type = document.getElementById('prop-type').value;
       selectedPart.color = document.getElementById('prop-color').value;
@@ -696,7 +744,7 @@
     }
 
     function deleteSelected() {
-      if (!selectedPart || isLockedPlayOnly) return;
+      if (!selectedPart) return;
       scene.remove(selectedPart.mesh);
       worldParts = worldParts.filter(p => p !== selectedPart);
       selectPart(null);
@@ -730,44 +778,22 @@
       velY = 0;
     }
 
-    function togglePlayMode() {
+    function toggleStudioTest() {
       isPlaying = !isPlaying;
       const btn = document.getElementById('play-btn');
       const tip = document.getElementById('studio-tip');
       if (isPlaying) {
-        btn.textContent = '■ Stop';
+        btn.textContent = '■ Stop Test';
         btn.style.background = '#d9383a';
         tip.textContent = 'WASD / Arrows to move • Space to jump • Drag mouse to turn camera';
         playerGroup.visible = true;
         respawnPlayer();
-        renderPlayerList([{ username: currentProfile.username, bux: currentProfile.bux || 100 }]);
       } else {
-        btn.textContent = '▶ Play Test';
+        btn.textContent = '▶ Test in Studio';
         btn.style.background = '#1f6feb';
         tip.textContent = 'Studio Mode: Drag to orbit camera • Click Explorer items to edit';
         playerGroup.visible = false;
-        leavePresenceChannel();
       }
-    }
-
-    function loadWorldAndPlay(world) {
-      isLockedPlayOnly = true;
-      currentWorldCreator = world.creator_name;
-      worldParts.forEach(p => scene.remove(p.mesh));
-      worldParts = [];
-      selectPart(null);
-
-      document.getElementById('studio-sidebar').style.display = 'none';
-      document.getElementById('studio-toolbar').style.display = 'none';
-      document.getElementById('player-topbar').style.display = 'flex';
-      document.getElementById('playing-world-title').textContent = world.title;
-      document.getElementById('playing-world-creator').textContent = 'By ' + world.creator_name;
-
-      world.map_data.forEach(d => createPartData(d.name, d.type, d.color, d.pos, d.size));
-      switchTab('studio', document.getElementById('tab-games'));
-      if (!isPlaying) togglePlayMode();
-      joinPresenceChannel(world.title);
-      resizeRenderer();
     }
 
     function animate() {
