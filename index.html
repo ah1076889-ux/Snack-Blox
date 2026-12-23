@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BloxForge — Online Sandbox & Studio</title>
-  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -170,24 +170,27 @@
 
   <script>
     // =========================================================
-    const SUPABASE_URL = 'https://vjzvunzdrivccjprgrzq.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_1V348FicfssvCi2S-g3yNw_t4rvLpGO';
+    // EDIT LINE 1 AND EDIT LINE 2 BELOW WITH YOUR SUPABASE KEYS
+    // =========================================================
+    const SUPABASE_URL = 'https://vjzvunzdrivccjprgrzq.supabase.co'; // <-- EDIT LINE 1
+    const SUPABASE_ANON_KEY = 'sb_publishable_1V348FicfssvCi2S-g3yNw_t4rvLpGO'; // <-- EDIT LINE 2
 
     let sb = null;
     const statusBox = document.getElementById('auth-status');
 
-    // Immediate self-check on page load
     if (!window.supabase) {
-      statusBox.textContent = 'Error: Supabase library failed to load. Check internet connection.';
-    } else if (SUPABASE_URL.includes('YOUR_PROJECT_ID') || SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')) {
-      statusBox.textContent = 'Setup needed: Paste your Project URL and Anon Key into lines 173–174 of index.html.';
+      statusBox.textContent = 'Supabase script blocked. Check internet connection.';
+    } else if (SUPABASE_URL.includes('PASTE_YOUR_PROJECT_URL')) {
+      statusBox.textContent = 'EDIT LINE 1: Paste your Supabase Project URL inside the quotes.';
+    } else if (SUPABASE_ANON_KEY.includes('PASTE_YOUR_ANON_KEY')) {
+      statusBox.textContent = 'EDIT LINE 2: Paste your Supabase Anon/Publishable Key inside the quotes.';
     } else {
       try {
         sb = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
         statusBox.style.color = '#00e68a';
-        statusBox.textContent = 'Connected to Supabase! Enter email & password above.';
+        statusBox.textContent = 'Ready! Enter an email & password to Sign Up or Log In.';
       } catch (e) {
-        statusBox.textContent = 'Key format error: ' + e.message;
+        statusBox.textContent = 'Key error: ' + e.message;
       }
     }
 
@@ -196,20 +199,17 @@
 
     async function handleAuth(mode) {
       statusBox.style.color = '#ff6b6b';
-      if (!sb) {
-        statusBox.textContent = 'Supabase is not configured yet—check lines 173–174 in index.html.';
-        return;
-      }
+      if (!sb) return;
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       const username = document.getElementById('auth-username').value.trim() || 'Player_' + Math.floor(Math.random() * 9000);
 
       if (!email || !email.includes('@')) {
-        statusBox.textContent = 'Please type a valid email address first.';
+        statusBox.textContent = 'Type a valid email address (example: test@gmail.com).';
         return;
       }
       if (password.length < 6) {
-        statusBox.textContent = 'Password must be at least 6 characters long.';
+        statusBox.textContent = 'Password must be at least 6 characters.';
         return;
       }
 
@@ -222,13 +222,13 @@
           if (error) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = error.message; return; }
           if (!data.session) {
             statusBox.style.color = '#ff6b6b';
-            statusBox.textContent = 'Go to Supabase -> Authentication -> Providers -> Email and turn OFF "Confirm email", then click Log In.';
+            statusBox.textContent = 'In Supabase: go to Authentication -> Providers -> Email, turn OFF "Confirm email", then click Log In.';
             return;
           }
           const { error: profErr } = await sb.from('profiles').upsert({
             id: data.user.id, username, skin: '#f5cd30', torso: '#0d69ac', legs: '#4b974b', bux: 100
           });
-          if (profErr) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = 'Database error: ' + profErr.message; return; }
+          if (profErr) { statusBox.style.color = '#ff6b6b'; statusBox.textContent = 'SQL table error: ' + profErr.message; return; }
           initSession(data.user);
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -237,7 +237,7 @@
         }
       } catch (err) {
         statusBox.style.color = '#ff6b6b';
-        statusBox.textContent = 'Network error: ' + (err.message || err);
+        statusBox.textContent = 'Connection error: ' + (err.message || err);
       }
     }
 
